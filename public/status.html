@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Server status | Petri Johansson</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/status.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="https://petrijohansson.com/">Petri Johansson</a
+      ><span class="small">MCP server</span>
+    </header>
+    <nav aria-label="MCP">
+      <a href="/docs">Docs</a><a href="/playground">Playground</a
+      ><a href="/status" aria-current="page">Status</a
+      ><a href="/changelog">Changelog</a>
+    </nav>
+    <main class="portal">
+      <p class="label">Model Context Protocol</p>
+      <h1>Server status</h1>
+      <p class="lead">
+        These checks run from your browser. Timings include your network
+        connection.
+      </p>
+      <div id="checks"></div>
+      <p role="status" id="feedback">Checking…</p>
+      <button id="refresh">Check again</button>
+      <p class="small">
+        This page shows the latest check only. Historical uptime is unavailable.
+      </p>
+      <footer><a href="/docs">Connect your assistant →</a></footer>
+    </main>
+  </body>
+</html>

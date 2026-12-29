@@ -1,2 +1,37 @@
-# petri-mcp
-A read-only MCP server for exploring my professional work, with a browser playground and source-linked case studies. Built with TypeScript on Cloudflare Workers.
+# Petri Johansson · portfolio MCP
+
+A read-only MCP server for exploring my professional background. Ask for examples of a specific skill, check the outcome and open the original case study. The same calls power the browser playground.
+
+- [Connection guide](https://mcp.petrijohansson.com/docs) · [Playground](https://mcp.petrijohansson.com/playground) · [Status](https://mcp.petrijohansson.com/status)
+- Streamable HTTP endpoint · `https://mcp.petrijohansson.com/mcp` · No authentication
+- Example query · “Which projects did Petri deliver, and where did he own the technical sales decision? Link each source.”
+
+This Cloudflare Worker runs independently of the main website. The root redirects to the connection guide at /docs. Browser visits to /mcp requesting HTML also redirect there. Protocol probes and event-stream GETs receive 405. POST /mcp serves read-only tools over Streamable HTTP. GET /health reports Worker availability. Redirects use 302 with no caching and drop query strings so the root can become a standalone homepage later.
+
+## Run locally
+
+Use Node 24.24 or newer with npm. Run `npm ci`, then `npm run check` for type checks, MCP client tests and a Wrangler dry run. Run `npm run dev` and open the local address printed by Wrangler. Use a locally running MCP client for a loopback URL. Remote clients need a reachable HTTPS endpoint.
+
+To exercise the local runtime, run `TEST_ENDPOINT=http://127.0.0.1:8787/mcp npm test` from another terminal on POSIX, adjusting the port as needed. Tests accept local endpoints only. The rate-limit rejection test uses a mock binding.
+
+## What the server knows
+
+The case studies are a public-field snapshot of the two reviewed work stories. To rebuild, run `npm run refresh -- /path/to/apps/personal/src/content/work` from this folder. Changed revisions stop the export. Review publication status, scope and all public fields before updating a revision in scripts/refresh.mjs. Remove any withdrawn story from the snapshot, skills and tests before release. Refresh from the current site before each deployment. Profile and contact are manually curated from the public profile and contact pages.
+
+The search uses phrase matching and a small alias list. Each role topic returns source candidates in input order. A match does not establish a qualification. An empty result means no match here. The Microsoft story covers a technical decision, not a deployment. The financial value cited in that story applies to the wider portfolio. Work preferences currently return an empty list. No private career records, model calls, database, submitted text logging or job description storage are required.
+
+## Deployment
+
+The production configuration targets the independent Worker `petri-mcp` and only the custom domain `mcp.petrijohansson.com`. It disables workers.dev, preview URLs and Worker observability. No API keys or application secrets are required at runtime. The npm package is private to prevent accidental registry publication.
+
+Use Node 24.24 or newer. After `npm ci`, run `npm run deploy` in an authenticated environment with access to the intended zone. Check for an existing hostname or Worker and a conflicting rate limit namespace before the first deployment. Never override an unrelated resource. For Workers Builds use the repository root, `main` only and the same deploy command. Once DNS and TLS are ready, `npm run smoke` checks the production site, tool discovery and a read-only call. Roll back to a known good Worker version or detach the new custom domain for a first-release rollback.
+
+The Worker limits MCP requests to 120 per minute per connecting IP per location. Shared clients can share this allowance. Request bodies are capped at 16 KiB. Server clients may omit Origin. Browser origins are restricted to this host and the main website with no cross-origin read permissions.
+
+## Browser portal · 0.2.0
+
+- `/playground` calls tools/list and search_projects when opened. Visitors can run all nine tools, follow results to full case studies, inspect JSON-RPC bodies and open the original public sources. The browser sends the entered topics to the same Worker. No LLM, account or third-party analytics are involved.
+- `/status` measures Worker health, tool discovery and a sample profile call on demand. These are point-in-time checks from the browser. The app stores no uptime history.
+- `/changelog` tracks prototype changes. Keep this page and the server and browser versions in sync.
+
+The small browser client targets the JSON responses of this specific server using the 2026-07-28 protocol. It does not implement subscriptions or arbitrary third-party servers. Test all three pages against the local runtime using the TEST_ENDPOINT command above.

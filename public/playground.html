@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playground | Petri Johansson</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/playground.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="https://petrijohansson.com/">Petri Johansson</a
+      ><span class="small">MCP server</span>
+    </header>
+    <nav aria-label="MCP">
+      <a href="/docs">Docs</a
+      ><a href="/playground" aria-current="page">Playground</a
+      ><a href="/status">Status</a><a href="/changelog">Changelog</a>
+    </nav>
+    <main class="portal">
+      <p class="label">Model Context Protocol</p>
+      <h1>Playground</h1>
+      <p class="lead">
+        Explore my published work through the same tools your assistant uses.
+      </p>
+      <noscript
+        >Enable JavaScript to run the tools, or
+        <a href="https://petrijohansson.com/work/">read the stories directly</a
+        >.</noscript
+      >
+      <form id="panel" autocomplete="off">
+        <fieldset disabled>
+          <label for="tool">Choose a tool</label>
+          <select id="tool"></select>
+          <p id="description"></p>
+          <div id="fields"></div>
+          <div class="actions">
+            <button type="submit" id="run">Run tool →</button
+            ><span class="small">Read-only · No sign-in</span>
+          </div>
+        </fieldset>
+      </form>
+      <p id="feedback" role="status">Discovering tools…</p>
+      <button id="retry" hidden>Retry connection</button>
+      <div id="results"></div>
+      <details id="protocol" hidden>
+        <summary>Inspect MCP request and response</summary>
+        <h3>Request body</h3>
+        <pre id="request"></pre>
+        <h3>Response body</h3>
+        <pre id="response"></pre>
+      </details>
+      <footer><a href="/docs">Connect your assistant →</a></footer>
+    </main>
+  </body>
+</html>

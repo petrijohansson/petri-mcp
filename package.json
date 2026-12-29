@@ -1,0 +1,26 @@
+{
+  "name": "petri-mcp",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261225.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "prettier": "3.9.8",
+    "typescript": "6.0.3",
+    "wrangler": "4.177.0",
+    "yaml": "2.9.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "refresh": "node scripts/refresh.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "tsc && npm test && wrangler deploy --dry-run",
+    "deploy": "npm run check && wrangler deploy",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}

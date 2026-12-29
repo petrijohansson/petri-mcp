@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connect via MCP | Petri Johansson</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/connect.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="https://petrijohansson.com/">Petri Johansson</a
+      ><span id="status" role="status">Checking server…</span>
+    </header>
+    <nav aria-label="MCP">
+      <a href="/docs" aria-current="page">Docs</a
+      ><a href="/playground">Playground</a><a href="/status">Status</a
+      ><a href="/changelog">Changelog</a>
+    </nav>
+    <main>
+      <p class="label">Model Context Protocol</p>
+      <h1>Let your agent<br />do the research.</h1>
+      <p class="lead">
+        Ask about my work, what I owned and what changed. Your assistant can
+        trace the answers back to my published case studies.
+      </p>
+      <a class="try" href="/playground">Try the tools in your browser →</a>
+      <section aria-labelledby="connect">
+        <h2 id="connect">Connect via MCP</h2>
+        <p>
+          Copy the server URL below. The address in your browser opens this
+          guide.
+        </p>
+        <div class="bar">
+          <input aria-label="MCP endpoint" readonly id="endpoint" /><button
+            data-copy="endpoint"
+          >
+            Copy URL
+          </button>
+        </div>
+        <ol>
+          <li>
+            In an assistant that supports remote MCP, add a server named
+            <strong>Petri Johansson</strong>.
+          </li>
+          <li>
+            Paste the URL. If prompted, choose
+            <strong>Streamable HTTP</strong> and
+            <strong>no authentication</strong>.
+          </li>
+          <li>
+            Enable the server and check for nine tools. Try a question below in
+            a new conversation.
+          </li>
+        </ol>
+        <p class="small">
+          Read-only · Public information only · Send short topics and keep
+          confidential job descriptions in your own client.
+        </p>
+      </section>
+      <section aria-labelledby="prompts">
+        <h2 id="prompts">Try a question</h2>
+        <div class="row">
+          <span id="q1"
+            >What has Petri actually shipped? Separate delivery from sales
+            decisions and cite the sources.</span
+          ><button data-copy="q1">Copy prompt</button>
+        </div>
+        <div class="row">
+          <span id="q2"
+            >How did Petri cut recurring IT costs by over 50%? What did his team
+            do?</span
+          ><button data-copy="q2">Copy prompt</button>
+        </div>
+        <div class="row">
+          <span id="q3"
+            >Find evidence of CIO engagement, change management and production
+            AI deployments. Flag gaps.</span
+          ><button data-copy="q3">Copy prompt</button>
+        </div>
+      </section>
+      <details>
+        <summary>Explore all nine tools</summary>
+        <dl>
+          <dt>get_profile</dt>
+          <dd>My professional background and focus.</dd>
+          <dt>get_experience</dt>
+          <dd>Selected responsibilities and outcomes.</dd>
+          <dt>search_projects</dt>
+          <dd>List projects or filter by topic.</dd>
+          <dt>get_case_study</dt>
+          <dd>Read the full story by project ID.</dd>
+          <dt>get_skills</dt>
+          <dd>Find skills linked to projects.</dd>
+          <dt>search_evidence</dt>
+          <dd>Find examples by topic or exact phrase.</dd>
+          <dt>find_role_evidence</dt>
+          <dd>
+            Look up sources for up to ten topics. Your assistant evaluates fit.
+          </dd>
+          <dt>get_work_preferences</dt>
+          <dd>Check whether preferences are published.</dd>
+          <dt>get_contact_info</dt>
+          <dd>Find my public email address and LinkedIn profile.</dd>
+        </dl>
+      </details>
+      <details>
+        <summary>Connected, but getting no results?</summary>
+        <p>
+          Ask your assistant to call <code>search_projects</code> without a
+          filter. You should see two stories, one on cloud migration and one on
+          an enterprise sales decision.
+        </p>
+        <p>
+          If no tools appear, check that the URL ends in <code>/mcp</code> and
+          that your client allows remote servers. If a topic returns no matches,
+          try one phrase such as “CIO” or “cost savings”. The server only
+          searches published examples.
+        </p>
+      </details>
+      <footer>
+        <a href="https://petrijohansson.com/work/"
+          >Browse the original stories →</a
+        >
+        <p>
+          <a href="https://github.com/petrijohansson/petri-mcp"
+            >Source on GitHub ↗</a
+          >
+        </p>
+        <p class="small">
+          Queries go to a Cloudflare Worker. It uses your connecting IP for rate
+          limiting and does not save query text. Cloudflare may process
+          connection data. Your assistant may have its own data policy. Keep
+          sensitive information out of searches.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
