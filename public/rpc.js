@@ -14,7 +14,7 @@ export async function rpc(name, args = {}) {
         "io.modelcontextprotocol/protocolVersion": version,
         "io.modelcontextprotocol/clientInfo": {
           name: "petri-portfolio",
-          version: "0.2.0",
+          version: "0.3.0",
         },
         "io.modelcontextprotocol/clientCapabilities": {},
       },

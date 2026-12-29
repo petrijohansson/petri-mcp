@@ -33,7 +33,7 @@ for (const path of ["/docs", "/playground", "/status", "/changelog"]) {
 }
 assert.equal((await get("/mcp", { Accept: "text/event-stream" })).status, 405);
 assert.equal((await (await get("/health")).json()).status, "ok");
-const client = new Client({ name: "portfolio-smoke", version: "0.2.0" });
+const client = new Client({ name: "portfolio-smoke", version: "0.3.0" });
 try {
   await client.connect(
     new StreamableHTTPClientTransport(new URL("/mcp", host), {

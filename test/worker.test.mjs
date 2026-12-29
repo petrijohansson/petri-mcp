@@ -34,7 +34,7 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     return result.structuredContent;
   }
   assert.equal((await run("get_profile")).name, "Petri Johansson");
-  assert.equal((await run("get_experience")).experience.length, 2);
+  assert.equal((await run("get_experience")).experience.length, 3);
   assert.equal(
     (await run("get_contact_info")).email,
     "hello@petrijohansson.com",
@@ -44,13 +44,15 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     0,
   );
   const cards = (await run("search_projects")).results;
-  assert.equal(cards.length, 2);
+  assert.equal(cards.length, 3);
   for (const skill of (await run("get_skills")).skills)
     assert(cards.some((c) => c.id === skill.id));
   for (const card of cards) {
     const item = await run("get_case_study", { id: card.id });
     assert(item.story.includes("## Outcome"));
-    assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
+    if (card.id === "portfolio-mcp")
+      assert.equal(item.source, "https://github.com/petrijohansson/petri-mcp");
+    else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
   }
   assert.match(
     (await run("search_evidence", { query: "cost savings" })).results[0].result,
@@ -63,6 +65,34 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     byTopic.map((i) => i.results.map((r) => r.id)),
     [["career-story-002"], [], ["career-story-003"]],
   );
+  const topics = [
+    "AI adoption",
+    "AI training",
+    "production AI deployments",
+    "MCP",
+    "Cloudflare Workers",
+    "TypeScript",
+    "ERP",
+    "change management",
+    "technical sales",
+    "Python",
+    "operator training",
+  ];
+  for (const query of topics) {
+    const hits = (await run("search_evidence", { query })).results;
+    const expected = {
+      MCP: "portfolio-mcp",
+      "Cloudflare Workers": "portfolio-mcp",
+      TypeScript: "portfolio-mcp",
+      "change management": "career-story-003",
+      "technical sales": "career-story-002",
+    }[query];
+    assert.deepEqual(
+      hits.map((item) => item.id),
+      expected ? [expected] : [],
+      query,
+    );
+  }
   for (const query of ["", "  ", "#", "x".repeat(181)]) {
     const r = await client.callTool({
       name: "search_projects",

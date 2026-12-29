@@ -1,9 +1,59 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import stories from "./stories.json" with { type: "json" };
+import workStories from "./stories.json" with { type: "json" };
 
 const site = "https://petrijohansson.com";
+// Keep the public software project separate from website content imports.
+const stories = [
+  ...workStories,
+  {
+    id: "portfolio-mcp",
+    title: "Making a portfolio queryable by AI assistants",
+    role: "Project owner and developer, with AI-assisted implementation",
+    summary:
+      "I deployed this TypeScript MCP server on Cloudflare Workers. A visitor can use the playground to run the same nine read-only tools an assistant calls and inspect the underlying requests, responses and sources.",
+    result:
+      "All nine tools verified against the live endpoint on 29 December 2026",
+    source: "https://github.com/petrijohansson/petri-mcp",
+    verified: "2026-12-29",
+    story: [
+      "## Context",
+      "I wanted a recruiter to be able to ask what I had shipped and check the answer against the original work. Someone without an MCP client needed a way to try it too.",
+      "## Decision",
+      "I chose a separate Cloudflare Worker so the server and its browser playground could change independently of my personal site. The service searches published material and leaves hiring judgments to the reader.",
+      "## Delivery",
+      "I used AI assistance to build and test a TypeScript server with the MCP SDK. Browser visits open the guide. The playground calls the same Streamable HTTP endpoint as external clients. It shows the source for each project and the JSON exchanged with the server.",
+      "## Outcome",
+      "The public server passed live checks for all nine tools. A follow-up search exposed a problem. A question about introducing AI to employees matched a cloud migration because the team had trained users. That prompted a regression test for unsupported claims.",
+      "The tests establish technical functionality. Recruiter usage and hiring impact have not been measured.",
+    ].join("\n\n"),
+  },
+];
 const skills = [
+  {
+    label: "MCP server development",
+    terms: [
+      "mcp",
+      "model context protocol",
+      "mcp server",
+      "mcp servers",
+      "mcp deployment",
+      "streamable http",
+      "mcp tools",
+    ],
+    id: "portfolio-mcp",
+  },
+  {
+    label: "TypeScript on Cloudflare Workers",
+    terms: [
+      "typescript",
+      "cloudflare",
+      "cloudflare workers",
+      "serverless",
+      "workers builds",
+    ],
+    id: "portfolio-mcp",
+  },
   {
     label: "Cloud migration",
     terms: [
@@ -48,6 +98,8 @@ const skills = [
       "adoption",
       "change management",
       "trained",
+      "user training",
+      "sharepoint training",
       "business owners",
     ],
     id: "career-story-003",
@@ -93,17 +145,21 @@ function normalise(q: string) {
 }
 function search(query: string) {
   const q = normalise(query);
-  const results = cards.flatMap((card) => {
-    const matches = skills
-      .filter(
-        (s) =>
-          s.id === card.id &&
-          [s.label, ...s.terms].some((t) => q.includes(normalise(t))),
-      )
+  // An isolated word in a compound requirement can imply work the story never describes.
+  const relevantSkills = skills.filter((s) =>
+    [s.label, ...s.terms].some((t) => q === normalise(t)),
+  );
+  const results = cards.flatMap((card, index) => {
+    const matches = relevantSkills
+      .filter((s) => s.id === card.id)
       .map((s) => s.label);
     const direct =
+      card.id !== "portfolio-mcp" &&
+      !relevantSkills.length &&
       q.trim().length >= 3 &&
-      normalise(stories.find((s) => s.id === card.id)!.story).includes(q);
+      [card.title, card.role, card.summary, stories[index].story].some(
+        (field) => normalise(field).includes(q),
+      );
     return matches.length || direct ? [{ ...card, matches }] : [];
   });
   return {
@@ -131,7 +187,7 @@ const query = z
   .max(180)
   .regex(/[a-z0-9]/i);
 function build() {
-  const server = new McpServer({ name: "petri-johansson", version: "0.2.0" });
+  const server = new McpServer({ name: "petri-johansson", version: "0.3.0" });
   function simple(
     name: string,
     description: string,
@@ -148,6 +204,7 @@ function build() {
     focus: "Enterprise AI enablement, governance and adoption",
     background:
       "Microsoft Technical Specialist and hands-on IT leadership at an international industrial company.",
+    publicProject: "https://github.com/petrijohansson/petri-mcp",
     source: site + "/profile/",
   });
   simple(
