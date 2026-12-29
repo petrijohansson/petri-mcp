@@ -4,8 +4,23 @@ import workStories from "./stories.json" with { type: "json" };
 
 const site = "https://petrijohansson.com";
 // Keep the public software project separate from website content imports.
+const coachingAction =
+  "I watched employees review lab results and coached them on using AI with their own data.";
+const coachingResult = "Participants reported saving several hours a week.";
 const stories = [
   ...workStories,
+  {
+    id: "ai-coaching",
+    title: "AI coaching for lab results review",
+    role: "AI coaching",
+    summary: coachingAction,
+    result: coachingResult,
+    source: "https://mcp.petrijohansson.com/docs#ai-coaching",
+    verified: "2026-12-29",
+    story: ["## Coaching", coachingAction, "## Outcome", coachingResult].join(
+      "\n\n",
+    ),
+  },
   {
     id: "portfolio-mcp",
     title: "Making a portfolio queryable by AI assistants",
@@ -30,6 +45,19 @@ const stories = [
   },
 ];
 const skills = [
+  {
+    label: "AI coaching",
+    terms: [
+      "coaching",
+      "AI adoption",
+      "AI enablement",
+      "AI training",
+      "lab results",
+      "workflow observation",
+      "AI-assisted analysis",
+    ],
+    id: "ai-coaching",
+  },
   {
     label: "MCP server development",
     terms: [

@@ -34,7 +34,7 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     return result.structuredContent;
   }
   assert.equal((await run("get_profile")).name, "Petri Johansson");
-  assert.equal((await run("get_experience")).experience.length, 3);
+  assert.equal((await run("get_experience")).experience.length, 4);
   assert.equal(
     (await run("get_contact_info")).email,
     "hello@petrijohansson.com",
@@ -44,7 +44,7 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     0,
   );
   const cards = (await run("search_projects")).results;
-  assert.equal(cards.length, 3);
+  assert.equal(cards.length, 4);
   for (const skill of (await run("get_skills")).skills)
     assert(cards.some((c) => c.id === skill.id));
   for (const card of cards) {
@@ -52,18 +52,45 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     assert(item.story.includes("## Outcome"));
     if (card.id === "portfolio-mcp")
       assert.equal(item.source, "https://github.com/petrijohansson/petri-mcp");
-    else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
+    else if (card.id === "ai-coaching") {
+      assert.equal(
+        item.source,
+        "https://mcp.petrijohansson.com/docs#ai-coaching",
+      );
+      assert.equal(
+        item.result,
+        "Participants reported saving several hours a week.",
+      );
+      assert.equal(
+        item.summary,
+        "I watched employees review lab results and coached them on using AI with their own data.",
+      );
+    } else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
   }
   assert.match(
     (await run("search_evidence", { query: "cost savings" })).results[0].result,
     /50%/,
   );
   const { byTopic } = await run("find_role_evidence", {
-    topics: ["CIO", "Kubernetes", "user training"],
+    topics: [
+      "CIO",
+      "Kubernetes",
+      "user training",
+      "AI adoption",
+      "MCP",
+      "production AI deployments",
+    ],
   });
   assert.deepEqual(
     byTopic.map((i) => i.results.map((r) => r.id)),
-    [["career-story-002"], [], ["career-story-003"]],
+    [
+      ["career-story-002"],
+      [],
+      ["career-story-003"],
+      ["ai-coaching"],
+      ["portfolio-mcp"],
+      [],
+    ],
   );
   const topics = [
     "AI adoption",
@@ -72,7 +99,7 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     "MCP",
     "Cloudflare Workers",
     "TypeScript",
-    "ERP",
+    "unlisted topic",
     "change management",
     "technical sales",
     "Python",
@@ -81,6 +108,8 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
   for (const query of topics) {
     const hits = (await run("search_evidence", { query })).results;
     const expected = {
+      "AI adoption": "ai-coaching",
+      "AI training": "ai-coaching",
       MCP: "portfolio-mcp",
       "Cloudflare Workers": "portfolio-mcp",
       TypeScript: "portfolio-mcp",
