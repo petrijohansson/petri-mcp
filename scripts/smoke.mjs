@@ -3,6 +3,7 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import pkg from "../package.json" with { type: "json" };
 const host = new URL(process.argv[2] || "https://mcp.petrijohansson.com");
 assert(
   host.origin === "https://mcp.petrijohansson.com" ||
@@ -33,12 +34,18 @@ for (const path of ["/docs", "/playground", "/status", "/changelog"]) {
 }
 assert.equal((await get("/mcp", { Accept: "text/event-stream" })).status, 405);
 assert.equal((await (await get("/health")).json()).status, "ok");
-const client = new Client({ name: "portfolio-smoke", version: "0.3.0" });
+const client = new Client({ name: "portfolio-smoke", version: pkg.version });
 try {
   await client.connect(
     new StreamableHTTPClientTransport(new URL("/mcp", host), {
       requestInit: { redirect: "error" },
     }),
+  );
+  const version = client.getServerVersion()?.version;
+  assert.equal(
+    version,
+    pkg.version,
+    `${host.origin} reports MCP server ${version}, expected ${pkg.version}`,
   );
   const { tools } = await client.listTools();
   assert.equal(tools.length, 9);
