@@ -39,7 +39,7 @@ const stories = [
       "## Delivery",
       "I used AI assistance to build and test a TypeScript server with the MCP SDK. Browser visits open the guide. The playground calls the same Streamable HTTP endpoint as external clients. It shows the source for each project and the JSON exchanged with the server.",
       "## Outcome",
-      "The public server passed live checks for all nine tools. A follow-up search exposed a problem. A question about introducing AI to employees matched a cloud migration because the team had trained users. That prompted a regression test for unsupported claims.",
+      "The public server passed live checks for all nine tools. A follow-up search exposed a problem. A question about introducing AI to employees matched a cloud migration because I had trained users on SharePoint and OneDrive. That prompted a regression test for unsupported claims.",
       "The tests establish technical functionality. Recruiter usage and hiring impact have not been measured.",
     ].join("\n\n"),
   },

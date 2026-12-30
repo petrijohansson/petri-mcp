@@ -9,7 +9,7 @@ const reviewed = [
   [
     "cloud-first-modernisation",
     "career-story-003",
-    "dde57f7ec3104e9362a58c1c093c2c0321a77d11",
+    "162279382540d66164b3ef979ad7fbc2f9d1f334",
   ],
   [
     "information-protection-expansion",
