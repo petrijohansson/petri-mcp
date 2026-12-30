@@ -2,6 +2,8 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import workStories from "./stories.json" with { type: "json" };
 
+import cases from "./cases.json" with { type: "json" };
+
 const site = "https://petrijohansson.com";
 // Keep the public software project separate from website content imports.
 const coachingAction =
@@ -9,6 +11,23 @@ const coachingAction =
 const coachingResult = "Participants reported saving several hours a week.";
 const stories = [
   ...workStories,
+  ...cases.map(({ id, title, role, summary, delivery, result }) => ({
+    id,
+    title,
+    role,
+    summary,
+    result,
+    source: "https://mcp.petrijohansson.com/docs#" + id,
+    verified: "2026-12-30",
+    story: [
+      "## Context",
+      summary,
+      "## Delivery",
+      delivery,
+      "## Outcome",
+      result,
+    ].join("\n\n"),
+  })),
   {
     id: "ai-coaching",
     title: "AI coaching for lab results review",
@@ -45,6 +64,7 @@ const stories = [
   },
 ];
 const skills = [
+  ...cases.map(({ id, label, terms }) => ({ id, label, terms })),
   {
     label: "AI coaching",
     terms: [
@@ -215,7 +235,7 @@ const query = z
   .max(180)
   .regex(/[a-z0-9]/i);
 function build() {
-  const server = new McpServer({ name: "petri-johansson", version: "0.3.0" });
+  const server = new McpServer({ name: "petri-johansson", version: "0.4.0" });
   function simple(
     name: string,
     description: string,
@@ -229,7 +249,7 @@ function build() {
   }
   simple("get_profile", "Public professional profile and focus.", {
     name: "Petri Johansson",
-    focus: "Enterprise AI enablement, governance and adoption",
+    focus: "AI deployment, agent development, training and adoption",
     background:
       "Microsoft Technical Specialist and hands-on IT leadership at an international industrial company.",
     publicProject: "https://github.com/petrijohansson/petri-mcp",
@@ -269,7 +289,7 @@ function build() {
     "search_projects",
     {
       description:
-        "List all published projects or filter by a topic such as cloud migration or CIO.",
+        "List all published projects or filter by a topic such as AI deployment, Python or CIO.",
       inputSchema: z.strictObject({ query: query.optional() }),
       annotations,
     },

@@ -4,6 +4,8 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import cases from "../src/cases.json" with { type: "json" };
+import { readFile } from "node:fs/promises";
 import worker from "../src/index.ts";
 const base = new URL(process.env.TEST_ENDPOINT || "http://localhost:8787/mcp");
 assert(["127.0.0.1", "localhost"].includes(base.hostname));
@@ -34,7 +36,7 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     return result.structuredContent;
   }
   assert.equal((await run("get_profile")).name, "Petri Johansson");
-  assert.equal((await run("get_experience")).experience.length, 4);
+  assert.equal((await run("get_experience")).experience.length, 11);
   assert.equal(
     (await run("get_contact_info")).email,
     "hello@petrijohansson.com",
@@ -44,7 +46,22 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     0,
   );
   const cards = (await run("search_projects")).results;
-  assert.equal(cards.length, 4);
+  assert.equal(cards.length, 11);
+  assert.equal(new Set(cards.map((c) => c.id)).size, 11);
+  const docs = (
+    await readFile(new URL("../public/docs.html", import.meta.url), "utf8")
+  ).replace(/\s+/g, " ");
+  for (const item of cases) {
+    const card = cards.find((c) => c.id === item.id);
+    assert.equal(card.source, "https://mcp.petrijohansson.com/docs#" + item.id);
+    const section = docs
+      .split('<section id="' + item.id + '">')[1]
+      .split("</section>")[0];
+    for (const key of ["title", "role", "summary", "delivery", "result"])
+      assert(section.includes(item[key]), item.id + " " + key);
+    const hits = await run("search_projects", { query: item.label });
+    assert(hits.results.some((c) => c.id === item.id));
+  }
   for (const skill of (await run("get_skills")).skills)
     assert(cards.some((c) => c.id === skill.id));
   for (const card of cards) {
@@ -65,7 +82,9 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
         item.summary,
         "I watched employees review lab results and coached them on using AI with their own data.",
       );
-    } else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
+    } else if (cases.some((c) => c.id === card.id))
+      assert(item.story.includes(cases.find((c) => c.id === card.id).delivery));
+    else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
   }
   assert.match(
     (await run("search_evidence", { query: "cost savings" })).results[0].result,
@@ -86,10 +105,10 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     [
       ["career-story-002"],
       [],
-      ["career-story-003"],
-      ["ai-coaching"],
-      ["portfolio-mcp"],
-      [],
+      ["career-story-003", "company-ai-training"],
+      ["department-agents", "company-ai-training", "ai-coaching"],
+      ["product-mcp", "portfolio-mcp"],
+      ["department-agents", "sales-tco"],
     ],
   );
   const topics = [
@@ -108,17 +127,23 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
   for (const query of topics) {
     const hits = (await run("search_evidence", { query })).results;
     const expected = {
-      "AI adoption": "ai-coaching",
-      "AI training": "ai-coaching",
-      MCP: "portfolio-mcp",
-      "Cloudflare Workers": "portfolio-mcp",
-      TypeScript: "portfolio-mcp",
-      "change management": "career-story-003",
-      "technical sales": "career-story-002",
+      "AI adoption": [
+        "department-agents",
+        "company-ai-training",
+        "ai-coaching",
+      ],
+      "AI training": ["company-ai-training", "ai-coaching"],
+      MCP: ["product-mcp", "portfolio-mcp"],
+      "Cloudflare Workers": ["portfolio-mcp"],
+      TypeScript: ["portfolio-mcp"],
+      "change management": ["career-story-003", "company-ai-training"],
+      "technical sales": ["career-story-002", "sales-tco"],
+      Python: ["sales-tco", "product-mcp"],
+      "production AI deployments": ["department-agents", "sales-tco"],
     }[query];
     assert.deepEqual(
       hits.map((item) => item.id),
-      expected ? [expected] : [],
+      expected ?? [],
       query,
     );
   }

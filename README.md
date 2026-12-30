@@ -16,7 +16,7 @@ To exercise the local runtime, run `TEST_ENDPOINT=http://127.0.0.1:8787/mcp npm 
 
 ## What the server knows
 
-Two case studies come from the reviewed website stories. Two additional entries cover an approved coaching example and this public repository. The coaching outcome is self-reported by participants and linked to its exact public wording in the MCP guide. To rebuild, run `npm run refresh -- /path/to/apps/personal/src/content/work` from this folder. Changed revisions stop the export. Review publication status, scope and all public fields before updating a revision in scripts/refresh.mjs. Remove any withdrawn story from the snapshot, skills and tests before release. Refresh from the current site before each deployment. Profile and contact are manually curated from the public profile and contact pages.
+Two case studies come from the reviewed website stories. Nine more entries cover coaching, this repository and seven first-hand accounts of AI deployment and engineering. Keep src/cases.json in sync with the anchor-linked accounts in public/docs.html. Tests compare every account to its published source. The coaching outcome is self-reported by participants and linked to its exact public wording in the MCP guide. To rebuild, run `npm run refresh -- /path/to/apps/personal/src/content/work` from this folder. Changed revisions stop the export. Review publication status, scope and all public fields before updating a revision in scripts/refresh.mjs. Remove any withdrawn story from the snapshot, skills and tests before release. Refresh from the current site before each deployment. Profile and contact are manually curated from the public profile and contact pages.
 
 Website stories support exact phrases and topic aliases. The project entry uses curated aliases to keep its examples of unsuccessful searches out of the results. Each role topic returns source candidates in input order. A match does not establish a qualification. An empty result means no match here. The Microsoft story covers a technical decision, not a deployment. The financial value cited in that story applies to the wider portfolio. Work preferences currently return an empty list. No private career records, model calls, database, submitted text logging or job description storage are required.
 
@@ -28,7 +28,7 @@ Use Node 24.24 or newer. After `npm ci`, run `npm run deploy` in an authenticate
 
 The Worker limits MCP requests to 120 per minute per connecting IP per location. Shared clients can share this allowance. Request bodies are capped at 16 KiB. Server clients may omit Origin. Browser origins are restricted to this host and the main website with no cross-origin read permissions.
 
-## Browser portal · 0.3.0
+## Browser portal · 0.4.0
 
 - `/playground` calls tools/list and search_projects when opened. Visitors can run all nine tools, follow results to full case studies, inspect JSON-RPC bodies and open the original public sources. The browser sends the entered topics to the same Worker. No LLM, account or third-party analytics are involved.
 - `/status` measures Worker health, tool discovery and a sample profile call on demand. These are point-in-time checks from the browser. The app stores no uptime history.

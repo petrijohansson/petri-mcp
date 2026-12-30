@@ -52,6 +52,25 @@ try {
   assert(tools.every((t) => t.annotations?.readOnlyHint));
   const result = await client.callTool({ name: "get_profile", arguments: {} });
   assert.equal(result.structuredContent?.name, "Petri Johansson");
+  const catalog = await client.callTool({
+    name: "search_projects",
+    arguments: {},
+  });
+  const cards = catalog.structuredContent.results;
+  assert.equal(cards.length, 11);
+  const docs = await (await get("/docs")).text();
+  for (const card of cards.filter(
+    (c) =>
+      c.source.startsWith(host.origin + "/docs#") ||
+      c.source.startsWith("https://mcp.petrijohansson.com/docs#"),
+  )) {
+    assert(docs.includes('id="' + card.id + '"'));
+    const detail = await client.callTool({
+      name: "get_case_study",
+      arguments: { id: card.id },
+    });
+    assert.equal(detail.structuredContent.result, card.result);
+  }
   console.log(host.origin, "passed portal, health and MCP checks");
 } finally {
   await client.close();
