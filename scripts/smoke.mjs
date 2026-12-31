@@ -30,7 +30,33 @@ for (const path of ["/docs", "/playground", "/status", "/changelog"]) {
     r.headers.get("content-security-policy") || "",
     /default-src 'none'/,
   );
-  assert.match(await r.text(), /Petri Johansson/);
+  const html = await r.text();
+  assert.match(html, /Petri Johansson/);
+  if (path === "/docs") {
+    assert.doesNotMatch(r.headers.get("x-robots-tag") || "", /noindex/i);
+    assert(
+      html.includes(
+        'rel="canonical" href="https://mcp.petrijohansson.com/docs"',
+      ),
+    );
+    assert.equal(
+      JSON.parse(
+        html.match(
+          /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+        )[1],
+      ).author["@id"],
+      "https://petrijohansson.com/#person",
+    );
+  } else assert.match(r.headers.get("x-robots-tag") || "", /noindex/i);
+}
+for (const [path, needle] of [
+  ["/robots.txt", "User-agent: ExaSearchBot"],
+  ["/sitemap.xml", "<loc>https://mcp.petrijohansson.com/docs</loc>"],
+  ["/llms.txt", "https://petrijohansson.com/cv/"],
+]) {
+  const response = await get(path);
+  assert.equal(response.status, 200);
+  assert((await response.text()).includes(needle), path);
 }
 assert.equal((await get("/mcp", { Accept: "text/event-stream" })).status, 405);
 assert.equal((await (await get("/health")).json()).status, "ok");

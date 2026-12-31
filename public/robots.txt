@@ -1,0 +1,8 @@
+User-agent: ExaSearchBot
+User-agent: ExaUser
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://mcp.petrijohansson.com/sitemap.xml
