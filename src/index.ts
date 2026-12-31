@@ -34,7 +34,7 @@ const stories = [
     summary:
       "I deployed this TypeScript MCP server on Cloudflare Workers. A visitor can use the playground to run the same read-only tools an assistant calls and inspect the underlying requests, responses and sources.",
     result:
-      "All nine tools verified against the live endpoint on 29 December 2026",
+      "The catalog now has twelve read-only tools. Live checks on 29 December 2026 covered the original nine.",
     source: "https://github.com/petrijohansson/petri-mcp",
     verified: "2026-12-29",
     story: [
@@ -45,7 +45,7 @@ const stories = [
       "## Delivery",
       "I used AI assistance to build and test a TypeScript server with the MCP SDK. Browser visits open the guide. The playground calls the same Streamable HTTP endpoint as external clients. It shows the source for each project and the JSON exchanged with the server.",
       "## Outcome",
-      "The public server passed live checks for all nine tools. A follow-up search exposed a problem. A question about introducing AI to employees matched a cloud migration because I had trained users on SharePoint and OneDrive. That prompted a regression test for unsupported claims.",
+      "The public server passed live checks for the original nine tools on 29 December 2026. The catalog now has twelve read-only tools. A follow-up search exposed a problem. A question about introducing AI to employees matched a cloud migration because I had trained users on SharePoint and OneDrive. That prompted a regression test for unsupported claims.",
       "The tests establish technical functionality. Recruiter usage and hiring impact have not been measured.",
     ].join("\n\n"),
   },
@@ -271,31 +271,194 @@ function normalise(q: string) {
     " "
   );
 }
-function search(query: string) {
-  const q = normalise(query);
-  // An isolated word in a compound requirement can imply work the story never describes.
-  const relevantSkills = skills.filter((s) =>
-    [s.label, ...s.terms].some((t) => q === normalise(t)),
-  );
-  const results = cards.flatMap((card, index) => {
-    const matches = relevantSkills
-      .filter((s) => s.id === card.id)
-      .map((s) => s.label);
-    const direct =
-      card.id !== "portfolio-mcp" &&
-      !relevantSkills.length &&
-      q.trim().length >= 3 &&
-      [card.title, card.role, card.summary, stories[index].story].some(
-        (field) => normalise(field).includes(q),
-      );
-    return matches.length || direct ? [{ ...card, matches }] : [];
-  });
+const STOPWORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "of",
+  "to",
+  "in",
+  "for",
+  "on",
+  "with",
+  "by",
+  "at",
+  "from",
+  "as",
+  "is",
+]);
+const EXAMPLE_TOPICS = [
+  "AI deployment",
+  "Python",
+  "CIO",
+  "MCP",
+  "cost savings",
+  "change management",
+];
+function tokens(q: string) {
+  return normalise(q)
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token && !STOPWORDS.has(token));
+}
+function expandQueries(query: string) {
+  const n = normalise(query).trim();
+  const queries = [query];
+  if (n === "artificial intelligence") queries.push("AI");
+  if (n === "rest api" || n === "rest apis") queries.push("REST APIs");
+  return queries;
+}
+function hasToken(field: string, token: string) {
+  return normalise(field).includes(" " + token + " ");
+}
+function searchable(card: (typeof cards)[number], index: number) {
+  const skillText = skills
+    .filter((s) => s.id === card.id)
+    .flatMap((s) => [s.label, ...s.terms])
+    .join(" ");
+  // The portfolio story recounts unsuccessful searches, so it is matched by
+  // curated fields and aliases rather than that anecdote.
+  const story = card.id === "portfolio-mcp" ? "" : stories[index].story;
   return {
-    results,
-    scope: results.length
-      ? "Topic matches only. Verify each claim against the linked story."
-      : "No match in the published case studies. This does not establish a lack of experience.",
+    title: card.title,
+    summary: card.summary,
+    role: card.role,
+    result: card.result,
+    story,
+    skills: skillText,
+    all: [
+      card.title,
+      card.role,
+      card.summary,
+      card.result,
+      story,
+      skillText,
+    ].join(" "),
   };
+}
+function scoreQuery(
+  card: (typeof cards)[number],
+  index: number,
+  query: string,
+) {
+  const q = normalise(query);
+  const toks = tokens(query);
+  const fields = searchable(card, index);
+  const alias = skills.filter(
+    (s) =>
+      s.id === card.id && [s.label, ...s.terms].some((t) => q === normalise(t)),
+  );
+  let score = alias.length ? 1000 + alias.length : 0;
+  const phrase = q.trim().length >= 2;
+  if (phrase && normalise(fields.title).includes(q)) score += 80;
+  if (phrase && normalise(fields.summary).includes(q)) score += 50;
+  if (
+    phrase &&
+    (normalise(fields.role).includes(q) || normalise(fields.result).includes(q))
+  )
+    score += 30;
+  if (phrase && fields.story && normalise(fields.story).includes(q))
+    score += 15;
+  if (phrase && normalise(fields.skills).includes(q)) score += 40;
+  let covered = 0;
+  let contentCovered = 0;
+  for (const token of toks) {
+    let hit = false;
+    let contentHit = false;
+    if (hasToken(fields.title, token)) {
+      score += 12;
+      hit = true;
+      contentHit = true;
+    }
+    if (hasToken(fields.summary, token)) {
+      score += 8;
+      hit = true;
+      contentHit = true;
+    }
+    if (hasToken(fields.role, token) || hasToken(fields.result, token)) {
+      score += 5;
+      hit = true;
+      contentHit = true;
+    }
+    if (fields.story && hasToken(fields.story, token)) {
+      score += 2;
+      hit = true;
+      contentHit = true;
+    }
+    if (hasToken(fields.skills, token)) {
+      score += 6;
+      hit = true;
+    }
+    if (hit) covered++;
+    if (contentHit) contentCovered++;
+  }
+  // Skill aliases stay exact. A multi-word query must also land in the
+  // published story, so a skill tag cannot combine with an unrelated mention.
+  const keywordHit =
+    toks.length === 1
+      ? covered === 1
+      : toks.length > 1 && contentCovered === toks.length;
+  const phraseHit = phrase && normalise(fields.all).includes(q);
+  if (!alias.length && !phraseHit && !keywordHit) return null;
+  return { score, matches: alias.map((s) => s.label) };
+}
+function emptySearch() {
+  return {
+    results: [] as typeof cards,
+    scope:
+      "No match in the published case studies. This does not establish a lack of experience.",
+    suggestions: {
+      hint: "Call search_projects with no query to list all published projects, or try one of the example topics.",
+      listAllProjects: true,
+      exampleTopics: EXAMPLE_TOPICS,
+    },
+  };
+}
+function search(query: string) {
+  const variants = expandQueries(query);
+  const ranked = cards
+    .flatMap((card, index) => {
+      let best: { score: number; matches: string[] } | null = null;
+      for (const variant of variants) {
+        const hit = scoreQuery(card, index, variant);
+        if (hit && (!best || hit.score > best.score)) best = hit;
+      }
+      return best ? [{ card, index, ...best }] : [];
+    })
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  if (!ranked.length) return emptySearch();
+  return {
+    results: ranked.map(({ card, matches }) => ({ ...card, matches })),
+    scope:
+      "Keyword and topic matches. Verify each claim against the linked story.",
+  };
+}
+function cvMatches(query: string) {
+  const q = normalise(query);
+  if (
+    [
+      "cv",
+      "resume",
+      "curriculum vitae",
+      "work preferences",
+      "relocation",
+      "experience",
+      "skills",
+      "contact",
+    ].includes(q.trim())
+  )
+    return true;
+  return expandQueries(query).some((variant) => {
+    const phrase = normalise(variant);
+    if (phrase.trim().length >= 2 && normalise(publicCV.text).includes(phrase))
+      return true;
+    const toks = tokens(variant);
+    return (
+      toks.length > 0 && toks.every((token) => hasToken(publicCV.text, token))
+    );
+  });
 }
 const annotations = {
   readOnlyHint: true,
@@ -313,7 +476,15 @@ const query = z
   .trim()
   .min(1)
   .max(180)
-  .regex(/[a-z0-9]/i);
+  .regex(/[A-Za-z0-9]/)
+  .describe(
+    "Short public topic or keywords, such as AI, Python or CIO. Case does not matter. Do not send private information.",
+  );
+const projectId = z
+  .enum([...cards.map((c) => c.id), "ai-coaching"])
+  .describe(
+    "Project ID returned by search_projects or search_evidence. The legacy ID ai-coaching opens the coaching story.",
+  );
 const publicCV = {
   id: "cv",
   title: "Petri Johansson — CV",
@@ -329,42 +500,116 @@ const documents = [
     text: [s.title, s.role, s.summary, s.story, s.result].join("\n\n"),
   })),
 ];
+const documentId = z
+  .enum(documents.map((d) => d.id))
+  .describe("Document ID returned by search, including cv for the public CV.");
+const cardSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  role: z.string(),
+  summary: z.string(),
+  result: z.string(),
+  source: z.string(),
+  verified: z.string(),
+  matches: z.array(z.string()).optional(),
+});
+const suggestionsSchema = z.object({
+  hint: z.string(),
+  listAllProjects: z.boolean(),
+  exampleTopics: z.array(z.string()),
+});
+const searchResultSchema = z.object({
+  results: z.array(cardSchema),
+  scope: z.string().optional(),
+  suggestions: suggestionsSchema.optional(),
+});
+const documentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  url: z.string(),
+  text: z.string(),
+});
+const instructions = [
+  "Read-only portfolio for Petri Johansson. Send short public topics only.",
+  "Start with get_profile or get_cv for the current role and overview.",
+  "Use get_experience for the selected history cards, or search_projects with no query to list the same 11 projects.",
+  "Filter projects with search_projects or search_evidence, then call get_case_study with a returned ID.",
+  "search_projects and search_evidence return the same case-study matches when both are given a query. search_projects can also list every project.",
+  "Use find_role_evidence for up to ten short skill topics. It does not score fit.",
+  "Use search to find CV and project documents, then fetch with a returned ID.",
+  "An empty search is not proof of missing experience. Follow the suggestions, list all projects, or try another topic.",
+].join(" ");
 function build() {
-  const server = new McpServer({
-    name: "petri-johansson",
-    version: registry.version,
-    websiteUrl: registry.websiteUrl,
-    description: registry.description,
-  });
+  const server = new McpServer(
+    {
+      name: "petri-johansson",
+      version: registry.version,
+      websiteUrl: registry.websiteUrl,
+      description: registry.description,
+    },
+    {
+      instructions,
+      capabilities: {
+        tools: { listChanged: false },
+        resources: { listChanged: false },
+      },
+    },
+  );
   function simple(
     name: string,
+    title: string,
     description: string,
     data: Record<string, unknown>,
+    outputSchema: z.ZodType,
   ) {
     server.registerTool(
       name,
-      { description, inputSchema: empty, annotations },
+      { title, description, inputSchema: empty, outputSchema, annotations },
       async () => reply(data),
     );
   }
-  simple("get_profile", "Public professional profile and focus.", {
-    name: "Petri Johansson",
-    focus: "AI deployment, agent development, training and adoption",
-    background:
-      "Microsoft Technical Specialist and hands-on IT leadership at an international industrial company.",
-    github: "https://github.com/petrijohansson",
-    cv: publicCV.url,
-    publicProject: "https://github.com/petrijohansson/petri-mcp",
-    source: site + "/profile/",
-  });
+  simple(
+    "get_profile",
+    "Professional profile",
+    "Public professional profile, current role and focus. Use get_cv for the full CV and get_experience for selected project history.",
+    {
+      name: "Petri Johansson",
+      currentRole: "IT Lead",
+      employer: "Tamturbo",
+      focus: "AI deployment, agent development, training and adoption",
+      background:
+        "IT Lead at Tamturbo. Previously a Microsoft Technical Specialist. Hands-on IT leadership at an international industrial company.",
+      github: "https://github.com/petrijohansson",
+      cv: publicCV.url,
+      publicProject: "https://github.com/petrijohansson/petri-mcp",
+      source: site + "/profile/",
+    },
+    z.object({
+      name: z.string(),
+      currentRole: z.string(),
+      employer: z.string(),
+      focus: z.string(),
+      background: z.string(),
+      github: z.string(),
+      cv: z.string(),
+      publicProject: z.string(),
+      source: z.string(),
+    }),
+  );
   simple(
     "get_experience",
-    "Selected responsibilities and outcomes. This is a partial history.",
+    "Work experience",
+    "Selected responsibilities and outcomes. This is a partial history of the same 11 published projects returned by search_projects with no query. Use search_projects or search_evidence to filter by topic, then get_case_study for the full story.",
     { experience: cards, source: site + "/profile/" },
+    z.object({
+      experience: z.array(cardSchema),
+      source: z.string(),
+    }),
   );
   simple(
     "get_skills",
-    "Skills linked to published examples. No proficiency scores.",
+    "Skills and evidence",
+    "Skills linked to published examples. No proficiency scores. Follow a skill ID with get_case_study.",
     {
       skills: skills.map(({ label, id }) => ({
         label,
@@ -372,14 +617,34 @@ function build() {
         source: cards.find((c) => c.id === id)!.source,
       })),
     },
+    z.object({
+      skills: z.array(
+        z.object({
+          label: z.string(),
+          id: z.string(),
+          source: z.string(),
+        }),
+      ),
+    }),
   );
-  simple("get_contact_info", "Public professional contact details.", {
-    email: "hello@petrijohansson.com",
-    linkedin: "https://www.linkedin.com/in/petri-johansson/",
-    source: site + "/hello/",
-  });
+  simple(
+    "get_contact_info",
+    "Contact details",
+    "Public professional contact details.",
+    {
+      email: "hello@petrijohansson.com",
+      linkedin: "https://www.linkedin.com/in/petri-johansson/",
+      source: site + "/hello/",
+    },
+    z.object({
+      email: z.string(),
+      linkedin: z.string(),
+      source: z.string(),
+    }),
+  );
   simple(
     "get_work_preferences",
+    "Work preferences",
     "Check which work preferences have been made public.",
     {
       publishedPreferences: cv.preferences.preferredLocations,
@@ -388,13 +653,31 @@ function build() {
       note: "Locations are in preference order. Ask Petri directly about availability and work authorization.",
       source: publicCV.url,
     },
+    z.object({
+      publishedPreferences: z.array(z.string()),
+      currentLocation: z.string(),
+      internationalRelocation: z.boolean(),
+      preferredLocations: z.array(z.string()),
+      interests: z.array(z.string()),
+      workplaceTypes: z.array(z.string()),
+      note: z.string(),
+      source: z.string(),
+    }),
   );
   server.registerTool(
     "search_projects",
     {
+      title: "Search projects",
       description:
-        "List all published projects or filter by a topic such as AI deployment, Python or CIO.",
-      inputSchema: z.strictObject({ query: query.optional() }),
+        "List all published projects or filter by keywords such as AI, Python or CIO. Omit query to list every project. When a query is given, the matches are the same as search_evidence. Follow up with get_case_study using a returned ID. get_experience returns the same unfiltered cards as a history list.",
+      inputSchema: z.strictObject({
+        query: query
+          .optional()
+          .describe(
+            "Optional topic or keywords. Omit to list all published projects.",
+          ),
+      }),
+      outputSchema: searchResultSchema,
       annotations,
     },
     async ({ query }) => reply(query ? search(query) : { results: cards }),
@@ -402,9 +685,11 @@ function build() {
   server.registerTool(
     "search_evidence",
     {
+      title: "Search case-study evidence",
       description:
-        "Search public case studies by one topic or exact phrase. Follow up by ID.",
+        "Search public case studies by topic or keywords. A query is required. Results match search_projects with the same query. Follow up with get_case_study using a returned ID.",
       inputSchema: z.strictObject({ query }),
+      outputSchema: searchResultSchema,
       annotations,
     },
     async ({ query }) => reply(search(query)),
@@ -412,11 +697,11 @@ function build() {
   server.registerTool(
     "get_case_study",
     {
+      title: "Read a case study",
       description:
-        "Read the published account, role, outcome and source for an ID returned by search_projects.",
-      inputSchema: z.strictObject({
-        id: z.enum([...cards.map((c) => c.id), "ai-coaching"]),
-      }),
+        "Read the published account, role, outcome and source for an ID returned by search_projects, search_evidence or get_experience.",
+      inputSchema: z.strictObject({ id: projectId }),
+      outputSchema: cardSchema.extend({ story: z.string() }),
       annotations,
     },
     async ({ id }) =>
@@ -429,22 +714,51 @@ function build() {
   server.registerTool(
     "find_role_evidence",
     {
+      title: "Find role evidence",
       description:
-        "Map up to ten short skill topics to candidate sources. Extract topics locally. Never send a job description, names or private data. This does not score fit.",
+        "Map up to ten short skill topics to candidate sources. Extract topics locally. Never send a job description, names or private data. This does not score fit. Each result echoes the topic. Follow up with get_case_study using a returned ID.",
       inputSchema: z.strictObject({
-        topics: z.array(query.max(70)).min(1).max(10),
+        topics: z
+          .array(query.max(70))
+          .min(1)
+          .max(10)
+          .describe(
+            "One to ten short public skill topics, each up to 70 characters.",
+          ),
+      }),
+      outputSchema: z.object({
+        byTopic: z.array(
+          searchResultSchema.extend({
+            index: z.number(),
+            topic: z.string(),
+          }),
+        ),
       }),
       annotations,
     },
     async ({ topics }) =>
       reply({
-        byTopic: topics.map((topic, index) => ({ index, ...search(topic) })),
+        byTopic: topics.map((topic, index) => ({
+          index,
+          topic,
+          ...search(topic),
+        })),
       }),
   );
-  simple(
+  server.registerTool(
     "get_cv",
-    "Read Petri Johansson’s public CV as Markdown with evidence links.",
-    publicCV,
+    {
+      title: "Read CV",
+      description:
+        "Read Petri Johansson’s public CV as Markdown with evidence links. The same Markdown is available from fetch with ID cv.",
+      inputSchema: empty,
+      outputSchema: documentSchema,
+      annotations,
+    },
+    async () => ({
+      structuredContent: publicCV,
+      content: [{ type: "text" as const, text: publicCV.text }],
+    }),
   );
   server.registerResource(
     "public-cv",
@@ -459,41 +773,52 @@ function build() {
   server.registerTool(
     "search",
     {
+      title: "Search documents",
       description:
-        "Search public CV and portfolio by topic or phrase. Fetch a result by ID. Do not send private information.",
+        "Search the public CV and case studies by topic or keywords. Follow up with fetch using a returned ID. Do not send private information.",
       inputSchema: z.strictObject({ query }),
+      outputSchema: z.object({
+        results: z.array(
+          z.object({
+            id: z.string(),
+            title: z.string(),
+            url: z.string(),
+          }),
+        ),
+        suggestions: suggestionsSchema.optional(),
+      }),
       annotations,
     },
     async ({ query }) => {
-      const ids = new Set(search(query).results.map((row) => row.id));
-      const q = normalise(query);
-      if (
-        [
-          "cv",
-          "resume",
-          "curriculum vitae",
-          "work preferences",
-          "relocation",
-          "experience",
-          "skills",
-          "contact",
-        ].includes(q.trim()) ||
-        normalise(publicCV.text).includes(q)
-      )
-        ids.add("cv");
-      return reply({
-        results: documents
-          .filter((d) => ids.has(d.id))
-          .map(({ id, title, url }) => ({ id, title, url })),
-      });
+      const hits = search(query);
+      const ranked = hits.results
+        .map((row) => documents.find((d) => d.id === row.id)!)
+        .filter(Boolean);
+      const results = [...(cvMatches(query) ? [publicCV] : []), ...ranked].map(
+        ({ id, title, url }) => ({ id, title, url }),
+      );
+      return reply(
+        results.length
+          ? { results }
+          : {
+              results,
+              suggestions: {
+                hint: "Call search_projects with no query to list all published projects, try get_cv, or use one of the example topics.",
+                listAllProjects: true,
+                exampleTopics: EXAMPLE_TOPICS,
+              },
+            },
+      );
     },
   );
   server.registerTool(
     "fetch",
     {
+      title: "Fetch document",
       description:
-        "Fetch a full public document by search result ID, including its citation URL.",
-      inputSchema: z.strictObject({ id: z.enum(documents.map((d) => d.id)) }),
+        "Fetch a full public document by search result ID, including its citation URL. Use cv for the public CV.",
+      inputSchema: z.strictObject({ id: documentId }),
+      outputSchema: documentSchema,
       annotations,
     },
     async ({ id }) => reply(documents.find((d) => d.id === id)!),
