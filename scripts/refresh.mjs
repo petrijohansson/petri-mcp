@@ -7,6 +7,26 @@ import assert from "node:assert/strict";
 // Pin the reviewed versions. A new or edited story requires explicit review.
 const reviewed = [
   [
+    "one-request-three-agents",
+    "career-story-004",
+    "c07c95f209a1d3ffb606e069e9f8a2b3eb33444a",
+  ],
+  [
+    "coaching-with-real-data",
+    "career-story-005",
+    "460b731e6076a05f20584ec00d61061a4704811e",
+  ],
+  [
+    "checking-cost-estimates",
+    "career-story-006",
+    "ae23379b2ee3649302656d797e7d51ce8e35e072",
+  ],
+  [
+    "sales-prospecting-and-pipeline",
+    "career-story-007",
+    "83163a1f7de1cb299e5010e8f46d5deaf47a1e93",
+  ],
+  [
     "cloud-first-modernisation",
     "career-story-003",
     "162279382540d66164b3ef979ad7fbc2f9d1f334",

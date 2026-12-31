@@ -1,5 +1,45 @@
 [
   {
+    "id": "career-story-004",
+    "title": "One pipeline review led to three AI agents",
+    "role": "Built and deployed all three agents and worked with users to refine them",
+    "summary": "Management wanted to know which sales opportunities needed attention. I built an agent for the review, then adapted the idea to investigate recurring faults and flag orders that needed supplier follow-up.",
+    "result": "Three agents deployed across sales, fault investigation and supplier follow-up",
+    "source": "https://petrijohansson.com/work/one-request-three-agents/",
+    "verified": "2026-12-31",
+    "story": "## What needs attention?\n\nManagement asked me to make it easier to see which opportunities needed attention before a recurring sales pipeline review. I built an AI agent around our CRM data. It became part of the review.\n\nThat got me thinking about where else people had to go through a long list of records before they could decide what to do next.\n\n## Same question, different decisions\n\nFor someone investigating a fault, the useful question was whether we’d seen it before. For someone following up on an order, it was whether they needed to contact the supplier.\n\nI built and deployed two more agents, one for each of those decisions. The first helps colleagues investigate recurring faults. The second identifies orders that need a follow-up.\n\n## Six changes in one day\n\nA colleague walked me through real cases with one of the agents. I shipped six improvements to it that day.\n\nThat’s the part of deployment I look forward to. Once someone puts their own work in front of me, we can get very specific about what the agent needs to do better."
+  },
+  {
+    "id": "career-story-005",
+    "title": "How I taught colleagues to check AI analysis",
+    "role": "Observed the workflow and coached colleagues through their own analysis",
+    "summary": "I watched colleagues review data by hand during testing. We used their own examples to practice AI-assisted analysis, including how to catch mistakes. They later reported saving several hours a week.",
+    "result": "Colleagues reported saving several hours a week",
+    "source": "https://petrijohansson.com/work/coaching-with-real-data/",
+    "verified": "2026-12-31",
+    "story": "## Where the time went\n\nI run company-wide AI training in English and Finnish. One of the most useful lessons I’ve given came from sitting down with colleagues and watching them work.\n\nDuring testing, they spent a lot of time going through data by hand. That gave us a specific task to try together and a way to judge whether AI could help.\n\n## Catching mistakes\n\nWe used data from their own tests. The people in the room already knew how to analyze it manually, so they could tell when an answer looked convincing but missed something.\n\nWe worked through examples of where the AI went wrong, how to spot the mistake and how to correct it. I wanted them to be able to check the next answer on their own.\n\n## What changed\n\nThe colleagues I coached later told me they were saving several hours a week. That’s their estimate of the time they got back on a task I’d watched them do by hand."
+  },
+  {
+    "id": "career-story-006",
+    "title": "When the cost estimates didn’t add up",
+    "role": "Built the agent and its calculation engine",
+    "summary": "Users spotted inaccurate estimates in a total cost of ownership agent I built with management. I moved the math into Python and checked the flow and power calculations against reference data.",
+    "result": "A dedicated Python engine for the cost calculations",
+    "source": "https://petrijohansson.com/work/checking-cost-estimates/",
+    "verified": "2026-12-31",
+    "story": "## A number someone has to defend\n\nI worked with management on an AI agent to help estimate the total cost of ownership of industrial equipment. A seller discussing operating costs with a customer needs to be able to explain where the estimate came from.\n\nWhen users flagged inaccurate estimates, I had to take a closer look at how the agent arrived at those numbers.\n\n## Giving the math its own place\n\nI built a Python calculation engine for the agent. That gave me a place to define the formulas explicitly and test them independently of the conversation.\n\nIt also made a practical difference when checking an estimate. I could look at the inputs and the calculation behind a number without having to reproduce the whole exchange with the agent.\n\n## Checking the calculations\n\nI validated the flow and power calculations against reference data. Those were the parts I could check directly. A customer’s actual operating costs still depend on the assumptions that go into the estimate."
+  },
+  {
+    "id": "career-story-007",
+    "title": "Before a seller drafts the first email",
+    "role": "Researched prospecting tools, built the workflows and trained sellers",
+    "summary": "I built prospecting tools that check whether anyone is already working on a lead. I also automated a personal pipeline report for each seller ahead of management’s review.",
+    "result": "Individual pipeline reports and outreach drafts for sellers to review",
+    "source": "https://petrijohansson.com/work/sales-prospecting-and-pipeline/",
+    "verified": "2026-12-31",
+    "story": "## Starting with a broad request\n\nManagement asked everyone in the company to look for ways to help sales sell more. I wanted to see what I could take off a seller’s plate before the first email and before the next pipeline review.\n\nI researched how sales teams find prospects and connected several research tools to our AI platforms. I sent out leads to colleagues to show how quickly and effectively the connected plugins could help them find and evaluate prospects.\n\n## Is someone already talking to them?\n\nA promising prospect might already be in conversation with another seller. I built a prospecting skill across two AI platforms that checks research results against active opportunities across the team.\n\nThe skill filters out leads someone is already working on and puts suggested outreach in the seller’s drafts. The seller decides what to edit and whether to send it.\n\nIn a workshop, I showed the sales team how to use AI tools for prospecting and outreach. I also wrote guides so sellers could try the workflows themselves.\n\n## The other side of the pipeline review\n\nI’d already built an agent to help management review the pipeline. The sellers walking into that meeting had a different question. Which of my opportunities are we going to discuss?\n\nI automated a separate report for each seller. On the morning of every review, they get an email with their own opportunities pulled from the CRM."
+  },
+  {
     "id": "career-story-003",
     "title": "From end-of-life infrastructure to a secure cloud foundation",
     "role": "Architecture and delivery lead for a phased cloud transformation",
