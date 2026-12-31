@@ -5,10 +5,6 @@ import workStories from "./stories.json" with { type: "json" };
 import cases from "./cases.json" with { type: "json" };
 
 const site = "https://petrijohansson.com";
-// Keep the public software project separate from website content imports.
-const coachingAction =
-  "I watched employees review lab results and coached them on using AI with their own data.";
-const coachingResult = "Participants reported saving several hours a week.";
 const stories = [
   ...workStories,
   ...cases.map(({ id, title, role, summary, delivery, result }) => ({
@@ -28,18 +24,6 @@ const stories = [
       result,
     ].join("\n\n"),
   })),
-  {
-    id: "ai-coaching",
-    title: "AI coaching for lab results review",
-    role: "AI coaching",
-    summary: coachingAction,
-    result: coachingResult,
-    source: "https://mcp.petrijohansson.com/docs#ai-coaching",
-    verified: "2026-12-29",
-    story: ["## Coaching", coachingAction, "## Outcome", coachingResult].join(
-      "\n\n",
-    ),
-  },
   {
     id: "portfolio-mcp",
     title: "Making a portfolio queryable by AI assistants",
@@ -64,6 +48,76 @@ const stories = [
   },
 ];
 const skills = [
+  {
+    label: "AI agent deployment",
+    terms: [
+      "AI deployment",
+      "AI agents",
+      "agent deployment",
+      "AI agent",
+      "enterprise AI",
+      "production AI deployments",
+      "CRM",
+      "pipeline review",
+      "sales pipeline",
+      "supplier follow-up",
+      "fault investigation",
+      "workflow automation",
+      "AI adoption",
+    ],
+    id: "career-story-004",
+  },
+  {
+    label: "Rapid iteration",
+    terms: [
+      "same-day feedback",
+      "same day",
+      "user feedback",
+      "rapid prototyping",
+      "workflow discovery",
+      "six improvements",
+      "forward deployed engineering",
+      "FDE",
+    ],
+    id: "career-story-004",
+  },
+  {
+    label: "Cost estimation",
+    terms: [
+      "TCO",
+      "total cost of ownership",
+      "Python",
+      "calculation engine",
+      "AI evaluation",
+      "validation",
+      "AI agents",
+      "AI deployment",
+      "sales enablement",
+      "cost modeling",
+    ],
+    id: "career-story-006",
+  },
+  {
+    label: "Sales enablement",
+    terms: [
+      "prospecting",
+      "sales prospecting",
+      "outreach",
+      "GTM",
+      "go to market",
+      "sales automation",
+      "sales pipeline",
+      "pipeline review",
+      "CRM",
+      "lead generation",
+      "workflow automation",
+      "AI training",
+      "sales training",
+      "human in the loop",
+      "AI deployment",
+    ],
+    id: "career-story-007",
+  },
   ...cases.map(({ id, label, terms }) => ({ id, label, terms })),
   {
     label: "AI coaching",
@@ -75,8 +129,13 @@ const skills = [
       "lab results",
       "workflow observation",
       "AI-assisted analysis",
+      "enterprise AI adoption",
+      "AI literacy",
+      "employee training",
+      "bilingual training",
+      "change management",
     ],
-    id: "ai-coaching",
+    id: "career-story-005",
   },
   {
     label: "MCP server development",
@@ -235,7 +294,7 @@ const query = z
   .max(180)
   .regex(/[a-z0-9]/i);
 function build() {
-  const server = new McpServer({ name: "petri-johansson", version: "0.4.0" });
+  const server = new McpServer({ name: "petri-johansson", version: "0.5.0" });
   function simple(
     name: string,
     description: string,
@@ -310,10 +369,17 @@ function build() {
     {
       description:
         "Read the published account, role, outcome and source for an ID returned by search_projects.",
-      inputSchema: z.strictObject({ id: z.enum(cards.map((c) => c.id)) }),
+      inputSchema: z.strictObject({
+        id: z.enum([...cards.map((c) => c.id), "ai-coaching"]),
+      }),
       annotations,
     },
-    async ({ id }) => reply(stories.find((c) => c.id === id)!),
+    async ({ id }) =>
+      reply(
+        stories.find(
+          (c) => c.id === (id === "ai-coaching" ? "career-story-005" : id),
+        )!,
+      ),
   );
   server.registerTool(
     "find_role_evidence",

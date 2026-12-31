@@ -59,17 +59,35 @@ try {
   const cards = catalog.structuredContent.results;
   assert.equal(cards.length, 11);
   const docs = await (await get("/docs")).text();
-  for (const card of cards.filter(
-    (c) =>
-      c.source.startsWith(host.origin + "/docs#") ||
-      c.source.startsWith("https://mcp.petrijohansson.com/docs#"),
-  )) {
-    assert(docs.includes('id="' + card.id + '"'));
+  assert.equal(new Set(cards.map((c) => c.source)).size, 11);
+  for (const card of cards) {
+    if (card.source.startsWith("https://mcp.petrijohansson.com/docs#"))
+      assert(docs.includes('id="' + card.id + '"'));
     const detail = await client.callTool({
       name: "get_case_study",
       arguments: { id: card.id },
     });
     assert.equal(detail.structuredContent.result, card.result);
+  }
+  for (const [name, args] of Object.entries({
+    get_experience: {},
+    get_skills: {},
+    get_contact_info: {},
+    get_work_preferences: {},
+    search_evidence: { query: "AI deployment" },
+    find_role_evidence: { topics: ["Python", "sales prospecting"] },
+  })) {
+    const r = await client.callTool({ name, arguments: args });
+    assert(!r.isError && r.structuredContent, name);
+    if (name === "search_evidence")
+      assert(
+        r.structuredContent.results.some((c) => c.id === "career-story-004"),
+      );
+    if (name === "find_role_evidence")
+      assert.deepEqual(
+        r.structuredContent.byTopic.map((t) => t.results[0].id),
+        ["career-story-006", "career-story-007"],
+      );
   }
   console.log(host.origin, "passed portal, health and MCP checks");
 } finally {

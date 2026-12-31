@@ -1,32 +1,5 @@
 [
   {
-    "id": "department-agents",
-    "title": "One pipeline review led to three AI agents",
-    "role": "AI deployment lead and developer",
-    "summary": "Management wanted to know which sales opportunities needed attention. I built a CRM agent that became part of a recurring pipeline review.",
-    "delivery": "I looked for other teams that had to sift through records to decide what to do next. I reused the weekly export pattern for two more agents. One helps investigate recurring faults. The other flags orders that might need supplier follow-up. Buyers can check the original records before acting.",
-    "result": "Three agents went live. The first became part of a recurring management review. Repeat use of the other two still needs to be measured.",
-    "label": "AI agent deployment",
-    "terms": [
-      "AI agents",
-      "AI deployment",
-      "AI deployment manager",
-      "enterprise AI",
-      "production AI deployments",
-      "production AI",
-      "agent deployment",
-      "CRM",
-      "sales pipeline",
-      "pipeline review",
-      "AI assistants",
-      "AI agent",
-      "AI adoption",
-      "workflow automation",
-      "cross-functional deployment",
-      "ERP integration"
-    ]
-  },
-  {
     "id": "same-day-feedback",
     "title": "Six improvements from one conversation",
     "role": "User research and production delivery",
@@ -49,58 +22,6 @@
       "forward deployed engineering",
       "FDE",
       "AI deployment"
-    ]
-  },
-  {
-    "id": "sales-tco",
-    "title": "When the sales assistant got the numbers wrong",
-    "role": "Python developer and co-builder of the sales agent",
-    "summary": "I built a total cost of ownership agent with a business leader who owned the calculation method. When users flagged inaccurate estimates, I moved the calculations into a dedicated Python engine.",
-    "delivery": "One test exposed a problem between the agent and the engine. A request contained multiple equipment options, but the connector dropped fields that appeared only in later options. I changed how the request was passed and kept input validation in the engine.",
-    "result": "I deployed the engine and connected it to the agent. It produces a comparison workbook and a customer report for review. I checked flow and power calculations against reference data. Financial estimates still depend on the assumptions supplied.",
-    "label": "Python calculation engine",
-    "terms": [
-      "Python",
-      "TCO",
-      "total cost of ownership",
-      "sales TCO agent",
-      "AI agents",
-      "AI deployment",
-      "production AI deployments",
-      "sales enablement",
-      "AI evaluation",
-      "input validation",
-      "integration testing",
-      "debugging",
-      "technical sales",
-      "serverless",
-      "forward deployed engineering",
-      "FDE"
-    ]
-  },
-  {
-    "id": "sales-prospecting",
-    "title": "Checking for existing deals before drafting outreach",
-    "role": "Sales enablement and workflow design",
-    "summary": "Management asked everyone to help grow sales. I took the initiative to explore how AI could help sellers research prospects without duplicating a colleague’s work.",
-    "delivery": "I built prospecting skills across two AI platforms. They combine research from connected sources with a check against open opportunities across the team. The workflow places suggested outreach in drafts so the seller can decide what to edit and send. I taught sellers how to use it and shared sample leads.",
-    "result": "Sellers acted on sample leads. I don’t have a measured conversion rate or revenue impact.",
-    "label": "AI sales enablement",
-    "terms": [
-      "sales enablement",
-      "prospecting",
-      "sales prospecting",
-      "sales automation",
-      "outreach",
-      "lead generation",
-      "CRM",
-      "GTM",
-      "go to market",
-      "sales development",
-      "AI skills",
-      "agentic workflows",
-      "workflow automation",
-      "human in the loop"
     ]
   },
   {

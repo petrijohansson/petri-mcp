@@ -108,8 +108,8 @@
         <summary>Connected, but getting no results?</summary>
         <p>
           Ask your assistant to call <code>search_projects</code> without a
-          filter. You should see 11 examples, including follow-up work on the
-          same deployment. Try “AI deployment”, “Python” or “sales enablement”.
+          filter. You should see 11 examples. Try “AI deployment”, “Python” or
+          “sales enablement”.
         </p>
         <p>
           If no tools appear, check that the URL ends in <code>/mcp</code> and
@@ -119,30 +119,55 @@
         </p>
       </details>
       <section aria-labelledby="field-notes">
-        <h2 id="field-notes">AI deployment and engineering</h2>
+        <h2 id="field-notes">Explore my work</h2>
         <p>
-          These are my first-hand accounts of work at an industrial company.
-          Related examples describe different parts of the same project.
+          These six stories come from my
+          <a href="https://petrijohansson.com/work/">portfolio</a>. Each result
+          links to the original account.
         </p>
         <ol>
-          <li>
-            <a href="#department-agents"
+          <li id="department-agents">
+            <a href="https://petrijohansson.com/work/one-request-three-agents/"
               >One pipeline review led to three AI agents</a
             >
           </li>
+          <li id="ai-coaching">
+            <a href="https://petrijohansson.com/work/coaching-with-real-data/"
+              >How I taught colleagues to check AI analysis</a
+            >
+          </li>
+          <li id="sales-tco">
+            <a href="https://petrijohansson.com/work/checking-cost-estimates/"
+              >When the cost estimates didn’t add up</a
+            >
+          </li>
+          <li id="sales-prospecting">
+            <a
+              href="https://petrijohansson.com/work/sales-prospecting-and-pipeline/"
+              >Before a seller drafts the first email</a
+            >
+          </li>
+          <li id="career-story-003">
+            <a href="https://petrijohansson.com/work/cloud-first-modernisation/"
+              >From end-of-life infrastructure to a secure cloud foundation</a
+            >
+          </li>
+          <li id="career-story-002">
+            <a
+              href="https://petrijohansson.com/work/information-protection-expansion/"
+              >Turning an information-protection gap into an enterprise
+              decision</a
+            >
+          </li>
+        </ol>
+        <p>
+          Four more examples below cover related work. The same-day changes were
+          part of the three-agent rollout.
+        </p>
+        <ul>
           <li>
             <a href="#same-day-feedback"
               >Six improvements from one conversation</a
-            >
-          </li>
-          <li>
-            <a href="#sales-tco"
-              >When the sales assistant got the numbers wrong</a
-            >
-          </li>
-          <li>
-            <a href="#sales-prospecting"
-              >Checking for existing deals before drafting outreach</a
             >
           </li>
           <li>
@@ -160,28 +185,7 @@
               >Teaching employees to use AI in their own work</a
             >
           </li>
-        </ol>
-      </section>
-      <section id="department-agents">
-        <p class="label">AI deployment lead and developer</p>
-        <h2>One pipeline review led to three AI agents</h2>
-        <p>
-          Management wanted to know which sales opportunities needed attention.
-          I built a CRM agent that became part of a recurring pipeline review.
-        </p>
-        <p>
-          I looked for other teams that had to sift through records to decide
-          what to do next. I reused the weekly export pattern for two more
-          agents. One helps investigate recurring faults. The other flags orders
-          that might need supplier follow-up. Buyers can check the original
-          records before acting.
-        </p>
-        <p>
-          <strong>Outcome</strong> Three agents went live. The first became part
-          of a recurring management review. Repeat use of the other two still
-          needs to be measured.
-        </p>
-        <a href="#field-notes">Back to examples ↑</a>
+        </ul>
       </section>
       <section id="same-day-feedback">
         <p class="label">User research and production delivery</p>
@@ -202,49 +206,6 @@
           <strong>Outcome</strong> I shipped all six changes that day. This was
           an update to the fault investigation agent. I haven’t measured the
           time saved.
-        </p>
-        <a href="#field-notes">Back to examples ↑</a>
-      </section>
-      <section id="sales-tco">
-        <p class="label">Python developer and co-builder of the sales agent</p>
-        <h2>When the sales assistant got the numbers wrong</h2>
-        <p>
-          I built a total cost of ownership agent with a business leader who
-          owned the calculation method. When users flagged inaccurate estimates,
-          I moved the calculations into a dedicated Python engine.
-        </p>
-        <p>
-          One test exposed a problem between the agent and the engine. A request
-          contained multiple equipment options, but the connector dropped fields
-          that appeared only in later options. I changed how the request was
-          passed and kept input validation in the engine.
-        </p>
-        <p>
-          <strong>Outcome</strong> I deployed the engine and connected it to the
-          agent. It produces a comparison workbook and a customer report for
-          review. I checked flow and power calculations against reference data.
-          Financial estimates still depend on the assumptions supplied.
-        </p>
-        <a href="#field-notes">Back to examples ↑</a>
-      </section>
-      <section id="sales-prospecting">
-        <p class="label">Sales enablement and workflow design</p>
-        <h2>Checking for existing deals before drafting outreach</h2>
-        <p>
-          Management asked everyone to help grow sales. I took the initiative to
-          explore how AI could help sellers research prospects without
-          duplicating a colleague’s work.
-        </p>
-        <p>
-          I built prospecting skills across two AI platforms. They combine
-          research from connected sources with a check against open
-          opportunities across the team. The workflow places suggested outreach
-          in drafts so the seller can decide what to edit and send. I taught
-          sellers how to use it and shared sample leads.
-        </p>
-        <p>
-          <strong>Outcome</strong> Sellers acted on sample leads. I don’t have a
-          measured conversion rate or revenue impact.
         </p>
         <a href="#field-notes">Back to examples ↑</a>
       </section>
@@ -311,15 +272,6 @@
           coaching example were reported by those participants only.
         </p>
         <a href="#field-notes">Back to examples ↑</a>
-      </section>
-      <section id="ai-coaching" aria-labelledby="coaching-title">
-        <p class="label">Published example · 29 December 2026</p>
-        <h2 id="coaching-title">AI coaching for lab results review</h2>
-        <p>
-          I watched employees review lab results and coached them on using AI
-          with their own data. Participants reported saving several hours a
-          week.
-        </p>
       </section>
       <footer>
         <a href="https://petrijohansson.com/work/"
