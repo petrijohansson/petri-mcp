@@ -108,7 +108,7 @@
         <summary>Connected, but getting no results?</summary>
         <p>
           Ask your assistant to call <code>search_projects</code> without a
-          filter. You should see 7 examples. Try “AI deployment”, “Python” or
+          filter. You should see 11 examples. Try “AI deployment”, “Python” or
           “sales enablement”.
         </p>
         <p>
@@ -160,8 +160,119 @@
             >
           </li>
         </ol>
+        <p>
+          Four more examples below cover related work. The same-day changes were
+          part of the three-agent rollout.
+        </p>
+        <ul>
+          <li>
+            <a href="#same-day-feedback"
+              >Six improvements from one conversation</a
+            >
+          </li>
+          <li>
+            <a href="#product-mcp"
+              >Helping buyers research industrial equipment with AI</a
+            >
+          </li>
+          <li>
+            <a href="#erp-delivery"
+              >Bringing selected ERP development in-house</a
+            >
+          </li>
+          <li>
+            <a href="#company-ai-training"
+              >Teaching employees to use AI in their own work</a
+            >
+          </li>
+        </ul>
       </section>
-
+      <section id="same-day-feedback">
+        <p class="label">User research and production delivery</p>
+        <h2>Six improvements from one conversation</h2>
+        <p>
+          A colleague showed me how they investigated faults using one of those
+          three agents. Their first question was simple. Had the replacement
+          part arrived?
+        </p>
+        <p>
+          I connected an existing inventory export, linked previous reports for
+          the same part, preserved the latest notes, prioritized the fields the
+          user needed, corrected part identification and labeled suggested
+          causes as hypotheses. A matching part alone doesn’t prove the fault is
+          the same.
+        </p>
+        <p>
+          <strong>Outcome</strong> I shipped all six changes that day. This was
+          an update to the fault investigation agent. I haven’t measured the
+          time saved.
+        </p>
+        <a href="#field-notes">Back to examples ↑</a>
+      </section>
+      <section id="product-mcp">
+        <p class="label">Public MCP server developer</p>
+        <h2>Helping buyers research industrial equipment with AI</h2>
+        <p>
+          I built a public Model Context Protocol server so buyers could explore
+          products and prepare an inquiry from their own AI assistant.
+        </p>
+        <p>
+          I kept the service separate from internal systems. Buyers can filter
+          published specifications and calculate the cost of their current
+          system from their own inputs. I held back site suitability and energy
+          projections pending technical review. A buyer can draft an inquiry
+          without sending it.
+        </p>
+        <p>
+          <strong>Outcome</strong> All six read-only tools worked in a public
+          test release. A synthetic example returned the expected annual
+          electricity cost. Customer uptake remains unmeasured.
+        </p>
+        <a href="#field-notes">Back to examples ↑</a>
+      </section>
+      <section id="erp-delivery">
+        <p class="label">ERP developer and release owner</p>
+        <h2>Bringing selected ERP development in-house</h2>
+        <p>
+          I took on selected changes that would normally go to an external ERP
+          consultant. One dashboard took four seconds to load even though it
+          showed only a list of records.
+        </p>
+        <p>
+          I traced the delay to image downloads for pictures the dashboard never
+          displayed. I stopped loading them in the list and kept them available
+          on individual records. For custom modules, I checked compatibility,
+          tested in development and backed up the system before deploying.
+        </p>
+        <p>
+          <strong>Outcome</strong> I delivered nine production changes in a
+          month, including two custom modules and automated exports. The
+          dashboard load time fell from four seconds to 0.3 seconds in the
+          recorded comparison.
+        </p>
+        <a href="#field-notes">Back to examples ↑</a>
+      </section>
+      <section id="company-ai-training">
+        <p class="label">AI trainer and adoption lead</p>
+        <h2>Teaching employees to use AI in their own work</h2>
+        <p>
+          I delivered company-wide AI training in English and Finnish. For teams
+          with more specific needs, I built workshops and guides around work
+          they already had to do.
+        </p>
+        <p>
+          I ran a sales workshop and wrote a guide covering account research,
+          meeting preparation and follow-up. I encouraged people to start with a
+          real meeting and verify names, roles and figures before using an AI
+          draft with a customer.
+        </p>
+        <p>
+          <strong>Outcome</strong> I delivered two company-wide sessions, a
+          sales workshop and practical guidance. The hours saved in the separate
+          coaching example were reported by those participants only.
+        </p>
+        <a href="#field-notes">Back to examples ↑</a>
+      </section>
       <footer>
         <a href="https://petrijohansson.com/work/"
           >Browse the original stories →</a

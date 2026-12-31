@@ -2,10 +2,28 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import workStories from "./stories.json" with { type: "json" };
 
+import cases from "./cases.json" with { type: "json" };
+
 const site = "https://petrijohansson.com";
 const stories = [
   ...workStories,
-
+  ...cases.map(({ id, title, role, summary, delivery, result }) => ({
+    id,
+    title,
+    role,
+    summary,
+    result,
+    source: "https://mcp.petrijohansson.com/docs#" + id,
+    verified: "2026-12-30",
+    story: [
+      "## Context",
+      summary,
+      "## Delivery",
+      delivery,
+      "## Outcome",
+      result,
+    ].join("\n\n"),
+  })),
   {
     id: "portfolio-mcp",
     title: "Making a portfolio queryable by AI assistants",
@@ -100,7 +118,7 @@ const skills = [
     ],
     id: "career-story-007",
   },
-
+  ...cases.map(({ id, label, terms }) => ({ id, label, terms })),
   {
     label: "AI coaching",
     terms: [
@@ -276,7 +294,7 @@ const query = z
   .max(180)
   .regex(/[a-z0-9]/i);
 function build() {
-  const server = new McpServer({ name: "petri-johansson", version: "0.4.0" });
+  const server = new McpServer({ name: "petri-johansson", version: "0.5.0" });
   function simple(
     name: string,
     description: string,

@@ -57,9 +57,9 @@ try {
     arguments: {},
   });
   const cards = catalog.structuredContent.results;
-  assert.equal(cards.length, 7);
+  assert.equal(cards.length, 11);
   const docs = await (await get("/docs")).text();
-  assert.equal(new Set(cards.map((c) => c.source)).size, 7);
+  assert.equal(new Set(cards.map((c) => c.source)).size, 11);
   for (const card of cards) {
     if (card.source.startsWith("https://mcp.petrijohansson.com/docs#"))
       assert(docs.includes('id="' + card.id + '"'));
