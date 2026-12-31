@@ -18,7 +18,7 @@ To exercise the local runtime, run `TEST_ENDPOINT=http://127.0.0.1:8787/mcp npm 
 
 Six case studies come from the published Work pages, in website order. Four additional examples in src/cases.json link to matching sections in the guide. The portfolio server links to this repository. The legacy ai-coaching ID resolves to career-story-005. To rebuild, run `npm run refresh -- /path/to/apps/personal/src/content/work` from this folder. Changed revisions stop the export. Review publication status, scope and all public fields before updating a revision in scripts/refresh.mjs. Remove any withdrawn story from the snapshot, skills and tests before release. Refresh from the current site before each deployment. Profile and contact are manually curated from the public profile and contact pages.
 
-Website stories support exact phrases and topic aliases. The project entry uses curated aliases to keep its examples of unsuccessful searches out of the results. Each role topic returns source candidates in input order. A match does not establish a qualification. An empty result means no match here. The Microsoft story covers a technical decision, not a deployment. The financial value cited in that story applies to the wider portfolio. Work preferences currently return an empty list. No private career records, model calls, database, submitted text logging or job description storage are required.
+Website stories support exact phrases and topic aliases. The project entry uses curated aliases to keep its examples of unsuccessful searches out of the results. Each role topic returns source candidates in input order. A match does not establish a qualification. An empty result means no match here. The Microsoft story covers a technical decision, not a deployment. The financial value cited in that story applies to the wider portfolio. Work preferences include relocation destinations in preference order. No private career records, model calls, database, submitted text logging or job description storage are required.
 
 ## Deployment
 
@@ -30,8 +30,12 @@ The Worker limits MCP requests to 120 per minute per connecting IP per location.
 
 ## Browser portal · 0.5.0
 
-- `/playground` calls tools/list and search_projects when opened. Visitors can run all nine tools, follow results to full case studies, inspect JSON-RPC bodies and open the original public sources. The browser sends the entered topics to the same Worker. No LLM, account or third-party analytics are involved.
+- `/playground` calls tools/list and search_projects when opened. Visitors can run all twelve tools, follow results to full case studies, inspect JSON-RPC bodies and open the original public sources. The browser sends the entered topics to the same Worker. No LLM, account or third-party analytics are involved.
 - `/status` measures Worker health, tool discovery and a sample profile call on demand. These are point-in-time checks from the browser. The app stores no uptime history.
 - `/changelog` tracks prototype changes. Keep this page and the server and browser versions in sync.
 
 The small browser client targets the JSON responses of this specific server using the 2026-07-28 protocol. It does not implement subscriptions or arbitrary third-party servers. Test all three pages against the local runtime using the TEST_ENDPOINT command above.
+
+## Discovery
+
+The AI Catalog at /.well-known/ai-catalog.json points to /mcp/server-card. The card shares metadata with server.json. Standard search and fetch cover the public CV and case studies. get_cv and resources/read serve the same Markdown. Refresh src/cv.json only from the public CV export.

@@ -48,7 +48,7 @@ try {
     `${host.origin} reports MCP server ${version}, expected ${pkg.version}`,
   );
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 12);
   assert(tools.every((t) => t.annotations?.readOnlyHint));
   const result = await client.callTool({ name: "get_profile", arguments: {} });
   assert.equal(result.structuredContent?.name, "Petri Johansson");
@@ -74,6 +74,9 @@ try {
     get_skills: {},
     get_contact_info: {},
     get_work_preferences: {},
+    get_cv: {},
+    search: { query: "cv" },
+    fetch: { id: "cv" },
     search_evidence: { query: "AI deployment" },
     find_role_evidence: { topics: ["Python", "sales prospecting"] },
   })) {

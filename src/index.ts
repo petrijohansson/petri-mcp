@@ -1,3 +1,6 @@
+import cv from "./cv.json" with { type: "json" };
+import catalog from "./catalog.json" with { type: "json" };
+import registry from "../server.json" with { type: "json" };
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import workStories from "./stories.json" with { type: "json" };
@@ -29,7 +32,7 @@ const stories = [
     title: "Making a portfolio queryable by AI assistants",
     role: "Project owner and developer, with AI-assisted implementation",
     summary:
-      "I deployed this TypeScript MCP server on Cloudflare Workers. A visitor can use the playground to run the same nine read-only tools an assistant calls and inspect the underlying requests, responses and sources.",
+      "I deployed this TypeScript MCP server on Cloudflare Workers. A visitor can use the playground to run the same read-only tools an assistant calls and inspect the underlying requests, responses and sources.",
     result:
       "All nine tools verified against the live endpoint on 29 December 2026",
     source: "https://github.com/petrijohansson/petri-mcp",
@@ -57,6 +60,17 @@ const skills = [
       "AI agent",
       "enterprise AI",
       "production AI deployments",
+      "production AI agents",
+      "production AI agent",
+      "enterprise AI deployment",
+      "agentic workflows",
+      "AI implementation",
+      "business process automation",
+      "cross-functional AI deployment",
+      "applied AI",
+      "AI deployment manager",
+      "deploying AI agents",
+      "AI agent development",
       "CRM",
       "pipeline review",
       "sales pipeline",
@@ -130,6 +144,9 @@ const skills = [
       "workflow observation",
       "AI-assisted analysis",
       "enterprise AI adoption",
+      "enterprise adoption",
+      "end user adoption",
+      "adoption coaching",
       "AI literacy",
       "employee training",
       "bilingual training",
@@ -229,6 +246,10 @@ const skills = [
       "technical sales",
       "cio",
       "executive engagement",
+      "stakeholder management",
+      "executive stakeholders",
+      "C-suite engagement",
+      "stakeholder engagement",
       "enterprise sales",
       "demo",
       "demonstration",
@@ -293,8 +314,28 @@ const query = z
   .min(1)
   .max(180)
   .regex(/[a-z0-9]/i);
+const publicCV = {
+  id: "cv",
+  title: "Petri Johansson — CV",
+  url: site + "/cv/",
+  text: cv.markdown,
+};
+const documents = [
+  publicCV,
+  ...stories.map((s) => ({
+    id: s.id,
+    title: s.title,
+    url: s.source,
+    text: [s.title, s.role, s.summary, s.story, s.result].join("\n\n"),
+  })),
+];
 function build() {
-  const server = new McpServer({ name: "petri-johansson", version: "0.5.0" });
+  const server = new McpServer({
+    name: "petri-johansson",
+    version: registry.version,
+    websiteUrl: registry.websiteUrl,
+    description: registry.description,
+  });
   function simple(
     name: string,
     description: string,
@@ -311,6 +352,8 @@ function build() {
     focus: "AI deployment, agent development, training and adoption",
     background:
       "Microsoft Technical Specialist and hands-on IT leadership at an international industrial company.",
+    github: "https://github.com/petrijohansson",
+    cv: publicCV.url,
     publicProject: "https://github.com/petrijohansson/petri-mcp",
     source: site + "/profile/",
   });
@@ -339,9 +382,11 @@ function build() {
     "get_work_preferences",
     "Check which work preferences have been made public.",
     {
-      publishedPreferences: [],
-      note: "Ask Petri directly about roles, location and availability.",
-      source: site + "/hello/",
+      publishedPreferences: cv.preferences.preferredLocations,
+      currentLocation: "Finland",
+      ...cv.preferences,
+      note: "Locations are in preference order. Ask Petri directly about availability and work authorization.",
+      source: publicCV.url,
     },
   );
   server.registerTool(
@@ -396,6 +441,63 @@ function build() {
         byTopic: topics.map((topic, index) => ({ index, ...search(topic) })),
       }),
   );
+  simple(
+    "get_cv",
+    "Read Petri Johansson’s public CV as Markdown with evidence links.",
+    publicCV,
+  );
+  server.registerResource(
+    "public-cv",
+    site + "/cv.md",
+    { mimeType: "text/markdown", description: "Petri Johansson’s public CV" },
+    async (uri) => ({
+      contents: [
+        { uri: uri.href, mimeType: "text/markdown", text: publicCV.text },
+      ],
+    }),
+  );
+  server.registerTool(
+    "search",
+    {
+      description:
+        "Search public CV and portfolio by topic or phrase. Fetch a result by ID. Do not send private information.",
+      inputSchema: z.strictObject({ query }),
+      annotations,
+    },
+    async ({ query }) => {
+      const ids = new Set(search(query).results.map((row) => row.id));
+      const q = normalise(query);
+      if (
+        [
+          "cv",
+          "resume",
+          "curriculum vitae",
+          "work preferences",
+          "relocation",
+          "experience",
+          "skills",
+          "contact",
+        ].includes(q.trim()) ||
+        normalise(publicCV.text).includes(q)
+      )
+        ids.add("cv");
+      return reply({
+        results: documents
+          .filter((d) => ids.has(d.id))
+          .map(({ id, title, url }) => ({ id, title, url })),
+      });
+    },
+  );
+  server.registerTool(
+    "fetch",
+    {
+      description:
+        "Fetch a full public document by search result ID, including its citation URL.",
+      inputSchema: z.strictObject({ id: z.enum(documents.map((d) => d.id)) }),
+      annotations,
+    },
+    async ({ id }) => reply(documents.find((d) => d.id === id)!),
+  );
   return server;
 }
 const handler = createMcpHandler(build, {
@@ -405,6 +507,37 @@ const handler = createMcpHandler(build, {
 export default {
   async fetch(request: Request, env: { LIMIT: RateLimit }) {
     const url = new URL(request.url);
+    const isCatalog = url.pathname === "/.well-known/ai-catalog.json";
+    if (isCatalog || url.pathname === "/mcp/server-card") {
+      const headers = {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+        Allow: "GET, HEAD, OPTIONS",
+        "Cache-Control": "public, max-age=300",
+        "Content-Type": isCatalog
+          ? "application/ai-catalog+json"
+          : "application/mcp-server-card+json",
+      };
+      if (request.method === "OPTIONS")
+        return new Response(null, { status: 204, headers });
+      if (!["GET", "HEAD"].includes(request.method))
+        return new Response(null, { status: 405, headers });
+      const card = {
+        ...registry,
+        $schema:
+          "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+        remotes: registry.remotes.map((remote) => ({
+          ...remote,
+          supportedProtocolVersions: ["2026-07-28", "2025-11-25"],
+        })),
+      };
+      return new Response(
+        request.method === "HEAD"
+          ? null
+          : JSON.stringify(isCatalog ? catalog : card),
+        { headers },
+      );
+    }
     // Redirect human visits only. A transport probe must never receive HTML.
     if (request.method === "GET" || request.method === "HEAD") {
       const accepts = (request.headers.get("Accept") ?? "")

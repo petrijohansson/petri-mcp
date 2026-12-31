@@ -47,7 +47,7 @@ function configure() {
   input.id = "args";
   fields.append(label, input);
   if (props.id) {
-    label.textContent = "Case study ID";
+    label.textContent = "Document ID";
     for (const id of props.id.enum) input.add(new Option(id, id));
   } else {
     label.textContent = props.topics
@@ -79,7 +79,7 @@ function args() {
   const input = $("args");
   if (!input) return {};
   const value = input.value.trim();
-  if (select.value === "get_case_study") return { id: value };
+  if (["fetch", "get_case_study"].includes(select.value)) return { id: value };
   if (!value && select.value === "search_projects") return {};
   if (select.value === "find_role_evidence") {
     const topics = value.split(",").map((t) => t.trim());
@@ -133,6 +133,27 @@ function story(item) {
   results.append(card);
 }
 function render(data, params) {
+  if (data.text) {
+    const article = element("article");
+    article.append(element("h2", data.title), link("View source", data.url));
+    for (const line of data.text.split("\n\n"))
+      article.append(element("p", line));
+    results.append(article);
+    return;
+  }
+  if (select.value === "search") {
+    for (const row of data.results)
+      results.append(link(row.title, row.url), element("br"));
+    if (!data.results.length)
+      results.append(element("p", "No published match."));
+    return;
+  }
+  if (data.preferredLocations)
+    results.append(
+      element("p", data.preferredLocations.join(" → ")),
+      element("p", data.interests.join(", ")),
+      element("p", data.workplaceTypes.join(", ")),
+    );
   if (data.story) return story(data);
   if (data.byTopic) {
     results.append(

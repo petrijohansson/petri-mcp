@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.petrijohansson/portfolio",
+  "description": "Petri Johansson’s public CV and evidence of enterprise AI deployment, coaching and adoption.",
+  "version": "0.6.0",
+  "websiteUrl": "https://mcp.petrijohansson.com/docs",
+  "repository": {
+    "url": "https://github.com/petrijohansson/petri-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.petrijohansson.com/mcp"
+    }
+  ]
+}

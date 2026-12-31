@@ -9,7 +9,7 @@
   "observability": { "enabled": false },
   "assets": {
     "directory": "./public",
-    "run_worker_first": ["/", "/mcp", "/health"],
+    "run_worker_first": ["/", "/mcp", "/health", "/mcp/server-card", "/.well-known/ai-catalog.json"],
   },
   "ratelimits": [
     {

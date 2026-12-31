@@ -13,14 +13,14 @@ const env = { LIMIT: { limit: async () => ({ success: true }) } };
 const send = process.env.TEST_ENDPOINT
   ? fetch
   : (url, init) => worker.fetch(new Request(url, init), env);
-test("MCP discovery, nine tools and evidence boundaries", async (t) => {
+test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
   const client = new Client({ name: "portfolio-check", version: "1.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(base, { fetch: send }),
   );
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 12);
   assert(tools.every((tool) => tool.annotations.readOnlyHint));
   async function run(name, args = {}) {
     const result = await client.callTool({ name, arguments: args });
@@ -41,8 +41,40 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     (await run("get_contact_info")).email,
     "hello@petrijohansson.com",
   );
+  assert.deepEqual((await run("get_work_preferences")).preferredLocations, [
+    "Singapore",
+    "United States",
+    "Ireland",
+    "United Kingdom",
+  ]);
+  const cv = await run("get_cv");
+  assert.deepEqual(await run("fetch", { id: "cv" }), cv);
+  assert.match(cv.text, /github.com\/petrijohansson/);
   assert.equal(
-    (await run("get_work_preferences")).publishedPreferences.length,
+    (await client.readResource({ uri: "https://petrijohansson.com/cv.md" }))
+      .contents[0].text,
+    cv.text,
+  );
+  const topics = [
+    "AI deployment",
+    "change management",
+    "enterprise adoption",
+    "user training",
+    "MCP",
+    "production AI agents",
+    "stakeholder management",
+  ];
+  const { byTopic: roleMatches } = await run("find_role_evidence", { topics });
+  assert.equal(roleMatches.length, 7);
+  for (const entry of roleMatches)
+    assert(entry.results.length, topics[entry.index]);
+  for (const query of [...topics, "cv"]) {
+    const hits = (await run("search", { query })).results;
+    assert(hits.length, query);
+    assert.equal((await run("fetch", { id: hits[0].id })).url, hits[0].url);
+  }
+  assert.equal(
+    (await run("search", { query: "robotics management" })).results.length,
     0,
   );
   const cards = (await run("search_projects")).results;
@@ -252,7 +284,7 @@ test("2026 Streamable HTTP discovery", async () => {
   });
   const json = await r.json();
   assert.equal(r.status, 200, JSON.stringify(json.error));
-  assert.equal(json.result.tools.length, 9);
+  assert.equal(json.result.tools.length, 12);
 });
 test("browser visits reach docs and MCP requests stay separate", async () => {
   for (const path of ["/", "/mcp?test=discard"]) {
@@ -295,11 +327,13 @@ test("playground client discovers and calls each tool with the same-origin trans
   });
   const { data: tools } = await rpc();
   const example = {
+    search: { query: "AI deployment" },
+    fetch: { id: "cv" },
     get_case_study: { id: "career-story-003" },
     search_evidence: { query: "CIO" },
     find_role_evidence: { topics: ["CIO", "robotics"] },
   };
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 12);
   for (const tool of tools) {
     const { data, json, payload } = await rpc(tool.name, example[tool.name]);
     assert.equal(json.id, payload.id);
@@ -313,4 +347,44 @@ test("playground client discovers and calls each tool with the same-origin trans
       assert.match(await page.text(), /aria-current="page"/);
     }
   }
+});
+
+test("2026 server discovery", async () => {
+  const r = await send(base, {
+    method: "POST",
+    headers: {
+      accept: "application/json, text/event-stream",
+      "content-type": "application/json",
+      "mcp-method": "server/discover",
+      "mcp-protocol-version": "2026-07-28",
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "server/discover",
+      params: {
+        _meta: {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" },
+          "io.modelcontextprotocol/clientCapabilities": {},
+        },
+      },
+    }),
+  });
+  const json = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(json.error));
+  assert(json.result.supportedVersions.includes("2026-07-28"));
+});
+
+test("public catalog advertises the live transport", async () => {
+  const get = async (path) => send(new URL(path, base));
+  const c = await (await get("/.well-known/ai-catalog.json")).json();
+  const r = await get(new URL(c.entries[0].url).pathname);
+  assert.equal(r.headers.get("content-type"), c.entries[0].type);
+  const card = await r.json();
+  assert.equal(card.remotes[0].url, "https://mcp.petrijohansson.com/mcp");
+  assert.deepEqual(card.remotes[0].supportedProtocolVersions, [
+    "2026-07-28",
+    "2025-11-25",
+  ]);
 });
