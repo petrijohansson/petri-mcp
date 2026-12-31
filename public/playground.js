@@ -17,7 +17,10 @@ function link(text, url) {
   if (
     ["https://petrijohansson.com", "https://www.linkedin.com"].includes(
       target.origin,
-    )
+    ) ||
+    target.href === "https://github.com/petrijohansson/petri-mcp" ||
+    (target.origin === "https://mcp.petrijohansson.com" &&
+      target.pathname === "/docs")
   )
     a.href = target.href;
   return a;
@@ -55,9 +58,9 @@ function configure() {
     input.maxLength = props.topics ? 709 : 180;
     input.required = select.value !== "search_projects";
     input.value = props.topics
-      ? "CIO, cloud migration, robotics"
+      ? "AI deployment, Python, sales enablement"
       : input.required
-        ? "cost savings"
+        ? "AI deployment"
         : "";
     input.placeholder = "All published projects";
     const hint = element(

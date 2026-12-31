@@ -4,6 +4,7 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+
 import worker from "../src/index.ts";
 const base = new URL(process.env.TEST_ENDPOINT || "http://localhost:8787/mcp");
 assert(["127.0.0.1", "localhost"].includes(base.hostname));
@@ -34,7 +35,7 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     return result.structuredContent;
   }
   assert.equal((await run("get_profile")).name, "Petri Johansson");
-  assert.equal((await run("get_experience")).experience.length, 4);
+  assert.equal((await run("get_experience")).experience.length, 7);
   assert.equal(
     (await run("get_contact_info")).email,
     "hello@petrijohansson.com",
@@ -44,28 +45,16 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
     0,
   );
   const cards = (await run("search_projects")).results;
-  assert.equal(cards.length, 4);
+  assert.equal(cards.length, 7);
+  assert.equal(new Set(cards.map((c) => c.id)).size, 7);
   for (const skill of (await run("get_skills")).skills)
     assert(cards.some((c) => c.id === skill.id));
   for (const card of cards) {
     const item = await run("get_case_study", { id: card.id });
-    assert(item.story.includes("## Outcome"));
+    assert.match(item.story, /^## .+/m);
     if (card.id === "portfolio-mcp")
       assert.equal(item.source, "https://github.com/petrijohansson/petri-mcp");
-    else if (card.id === "ai-coaching") {
-      assert.equal(
-        item.source,
-        "https://mcp.petrijohansson.com/docs#ai-coaching",
-      );
-      assert.equal(
-        item.result,
-        "Participants reported saving several hours a week.",
-      );
-      assert.equal(
-        item.summary,
-        "I watched employees review lab results and coached them on using AI with their own data.",
-      );
-    } else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
+    else assert.match(item.source, /^https:\/\/petrijohansson\.com\/work\//);
   }
   assert.match(
     (await run("search_evidence", { query: "cost savings" })).results[0].result,
@@ -87,38 +76,60 @@ test("MCP discovery, nine tools and evidence boundaries", async (t) => {
       ["career-story-002"],
       [],
       ["career-story-003"],
-      ["ai-coaching"],
+      ["career-story-004", "career-story-005"],
       ["portfolio-mcp"],
-      [],
+      ["career-story-004"],
     ],
   );
-  const topics = [
-    "AI adoption",
-    "AI training",
-    "production AI deployments",
-    "MCP",
-    "Cloudflare Workers",
-    "TypeScript",
+  assert.deepEqual(
+    cards.slice(0, 6).map((c) => c.id),
+    [
+      "career-story-004",
+      "career-story-005",
+      "career-story-006",
+      "career-story-007",
+      "career-story-003",
+      "career-story-002",
+    ],
+  );
+  assert.deepEqual(
+    await run("get_case_study", { id: "ai-coaching" }),
+    await run("get_case_study", { id: "career-story-005" }),
+  );
+  assert.match(
+    (await run("get_case_study", { id: "career-story-007" })).story,
+    /connected plugins/,
+  );
+  const matches = {
+    "AI adoption": ["career-story-004", "career-story-005"],
+    "AI training": ["career-story-005", "career-story-007"],
+    "production AI deployments": ["career-story-004"],
+    MCP: ["portfolio-mcp"],
+    "Cloudflare Workers": ["portfolio-mcp"],
+    TypeScript: ["portfolio-mcp"],
+    "change management": ["career-story-005", "career-story-003"],
+    "technical sales": ["career-story-002"],
+    Python: ["career-story-006"],
+    "AI deployment": [
+      "career-story-004",
+      "career-story-006",
+      "career-story-007",
+    ],
+    "sales prospecting": ["career-story-007"],
+    TCO: ["career-story-006"],
+    "workflow automation": ["career-story-004", "career-story-007"],
+  };
+  for (const query of [
+    ...Object.keys(matches),
     "unlisted topic",
-    "change management",
-    "technical sales",
-    "Python",
     "operator training",
-  ];
-  for (const query of topics) {
+    "Kubernetes",
+  ]) {
     const hits = (await run("search_evidence", { query })).results;
-    const expected = {
-      "AI adoption": "ai-coaching",
-      "AI training": "ai-coaching",
-      MCP: "portfolio-mcp",
-      "Cloudflare Workers": "portfolio-mcp",
-      TypeScript: "portfolio-mcp",
-      "change management": "career-story-003",
-      "technical sales": "career-story-002",
-    }[query];
+    const expected = matches[query];
     assert.deepEqual(
       hits.map((item) => item.id),
-      expected ? [expected] : [],
+      expected ?? [],
       query,
     );
   }
