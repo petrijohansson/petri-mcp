@@ -1,0 +1,10 @@
+# Petri Johansson’s portfolio MCP server
+
+> Read-only access to Petri Johansson’s public CV and project evidence.
+
+- [Connection guide](https://mcp.petrijohansson.com/docs): Use search to find documents, fetch for the source text and get_cv for the CV.
+- [Public CV](https://petrijohansson.com/cv/): Experience, skills, roles of interest and relocation preferences.
+- [Case studies](https://petrijohansson.com/work/): Project ownership and outcomes.
+- [Portfolio map](https://petrijohansson.com/llms.txt)
+- [Server card](https://mcp.petrijohansson.com/mcp/server-card)
+- [Streamable HTTP endpoint](https://mcp.petrijohansson.com/mcp)
