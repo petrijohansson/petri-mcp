@@ -25,17 +25,23 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
   async function run(name, args = {}) {
     const result = await client.callTool({ name, arguments: args });
     assert(!result.isError, JSON.stringify(result.content));
-    assert.deepEqual(
-      result.structuredContent,
-      JSON.parse(result.content[0].text),
-    );
+    if (name === "get_cv")
+      assert.equal(result.content[0].text, result.structuredContent.text);
+    else
+      assert.deepEqual(
+        result.structuredContent,
+        JSON.parse(result.content[0].text),
+      );
     assert.doesNotMatch(
       JSON.stringify(result),
       /career-story-bank|disclosureScope|evidenceRefs|approvedOn|@outlook/i,
     );
     return result.structuredContent;
   }
-  assert.equal((await run("get_profile")).name, "Petri Johansson");
+  const profile = await run("get_profile");
+  assert.equal(profile.name, "Petri Johansson");
+  assert.equal(profile.currentRole, "IT Lead");
+  assert.equal(profile.employer, "Tamturbo");
   assert.equal((await run("get_experience")).experience.length, 11);
   assert.equal(
     (await run("get_contact_info")).email,
@@ -66,8 +72,10 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
   ];
   const { byTopic: roleMatches } = await run("find_role_evidence", { topics });
   assert.equal(roleMatches.length, 7);
-  for (const entry of roleMatches)
-    assert(entry.results.length, topics[entry.index]);
+  for (const entry of roleMatches) {
+    assert.equal(entry.topic, topics[entry.index]);
+    assert(entry.results.length, entry.topic);
+  }
   for (const query of [...topics, "cv"]) {
     const hits = (await run("search", { query })).results;
     assert(hits.length, query);
@@ -120,16 +128,28 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
     ],
   });
   assert.deepEqual(
-    byTopic.map((i) => i.results.map((r) => r.id)),
+    byTopic.map((i) => i.topic),
+    [
+      "CIO",
+      "Kubernetes",
+      "user training",
+      "AI adoption",
+      "MCP",
+      "production AI deployments",
+    ],
+  );
+  assert.deepEqual(
+    byTopic.map((i) => i.results.map((r) => r.id).sort()),
     [
       ["career-story-002"],
       [],
       ["career-story-003", "company-ai-training"],
       ["career-story-004", "career-story-005", "company-ai-training"],
-      ["product-mcp", "portfolio-mcp"],
+      ["portfolio-mcp", "product-mcp"],
       ["career-story-004"],
     ],
   );
+  assert(byTopic[1].suggestions.exampleTopics.includes("AI deployment"));
   assert.deepEqual(
     cards.slice(0, 6).map((c) => c.id),
     [
@@ -170,7 +190,7 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
       "company-ai-training",
     ],
     "technical sales": ["career-story-002"],
-    Python: ["career-story-006", "product-mcp"],
+    Python: ["career-story-006"],
     "AI deployment": [
       "career-story-004",
       "career-story-006",
@@ -194,8 +214,8 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
     const hits = (await run("search_evidence", { query })).results;
     const expected = matches[query];
     assert.deepEqual(
-      hits.map((item) => item.id),
-      expected ?? [],
+      hits.map((item) => item.id).sort(),
+      [...(expected ?? [])].sort(),
       query,
     );
   }
@@ -258,7 +278,11 @@ test("2025 Streamable HTTP initialization", async () => {
     }),
   });
   assert.equal(r.status, 200);
-  assert.match(await r.text(), /petri-johansson/);
+  const body = await r.text();
+  assert.match(body, /petri-johansson/);
+  assert.match(body, /"listChanged":false/);
+  assert.match(body, /get_case_study/);
+  assert.doesNotMatch(body, /"listChanged":true/);
 });
 test("2026 Streamable HTTP discovery", async () => {
   const r = await send(base, {
@@ -349,6 +373,77 @@ test("playground client discovers and calls each tool with the same-origin trans
   }
 });
 
+test("case-insensitive schema, AI search, empty suggestions and topic echo", async (t) => {
+  const client = new Client({ name: "search-check", version: "1.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(base, { fetch: send }),
+  );
+  t.after(() => client.close());
+  const { tools } = await client.listTools();
+  for (const tool of tools) {
+    assert(tool.title, tool.name);
+    assert(tool.outputSchema, tool.name);
+    const props = tool.inputSchema.properties ?? {};
+    for (const [name, schema] of Object.entries(props)) {
+      assert(schema.description, tool.name + " " + name);
+      if (schema.pattern) {
+        assert.match("AI", new RegExp(schema.pattern));
+        assert.match("CIO", new RegExp(schema.pattern));
+        assert.match("ERP", new RegExp(schema.pattern));
+        assert.match("MCP", new RegExp(schema.pattern));
+      }
+      if (schema.items?.pattern) {
+        assert.match("AI", new RegExp(schema.items.pattern));
+        assert(schema.items.description || schema.description);
+      }
+    }
+  }
+  async function run(name, args = {}) {
+    const result = await client.callTool({ name, arguments: args });
+    assert(!result.isError, JSON.stringify(result.content));
+    return result.structuredContent;
+  }
+  for (const query of ["AI", "CIO", "ERP", "MCP"]) {
+    const projects = await run("search_projects", { query });
+    assert(projects.results.length, query);
+  }
+  const ai = await run("search_evidence", { query: "AI" });
+  assert(ai.results.some((item) => item.id === "career-story-004"));
+  assert(ai.results.some((item) => item.id === "company-ai-training"));
+  const expanded = await run("search_projects", {
+    query: "artificial intelligence",
+  });
+  assert(expanded.results.length);
+  assert.deepEqual(
+    expanded.results.map((item) => item.id).sort(),
+    ai.results.map((item) => item.id).sort(),
+  );
+  const documents = await run("search", { query: "AI" });
+  assert(documents.results.some((item) => item.id === "cv"));
+  assert(documents.results.some((item) => item.id === "career-story-004"));
+  const python = await run("search_evidence", { query: "Python" });
+  assert.deepEqual(
+    python.results.map((item) => item.id),
+    ["career-story-006"],
+  );
+  const empty = await run("search_evidence", { query: "Kubernetes" });
+  assert.equal(empty.results.length, 0);
+  assert.equal(empty.suggestions.listAllProjects, true);
+  assert(empty.suggestions.exampleTopics.includes("Python"));
+  const role = await run("find_role_evidence", {
+    topics: ["CIO", "Kubernetes"],
+  });
+  assert.equal(role.byTopic[0].topic, "CIO");
+  assert.equal(role.byTopic[1].topic, "Kubernetes");
+  assert.equal(role.byTopic[1].results.length, 0);
+  assert(role.byTopic[1].suggestions.hint.includes("search_projects"));
+  const listed = (await run("search_projects")).results;
+  const history = (await run("get_experience")).experience;
+  assert.deepEqual(
+    listed.map((item) => item.id),
+    history.map((item) => item.id),
+  );
+});
 test("2026 server discovery", async () => {
   const r = await send(base, {
     method: "POST",

@@ -130,13 +130,19 @@
           <dt>get_experience</dt>
           <dd>Selected responsibilities and outcomes.</dd>
           <dt>search_projects</dt>
-          <dd>List projects or filter by topic.</dd>
+          <dd>
+            List projects or filter by topic. Same matches as search_evidence
+            when a query is given.
+          </dd>
           <dt>get_case_study</dt>
           <dd>Read the full story by project ID.</dd>
           <dt>get_skills</dt>
           <dd>Find skills linked to projects.</dd>
           <dt>search_evidence</dt>
-          <dd>Find examples by topic or exact phrase.</dd>
+          <dd>
+            Find examples by topic or keywords, then open the story with
+            get_case_study.
+          </dd>
           <dt>find_role_evidence</dt>
           <dd>
             Look up sources for up to ten topics. Your assistant evaluates fit.
@@ -160,14 +166,14 @@
         <summary>Connected, but getting no results?</summary>
         <p>
           Ask your assistant to call <code>search_projects</code> without a
-          filter. You should see 11 examples. Try “AI deployment”, “Python” or
-          “sales enablement”.
+          filter. You should see 11 examples. Try “AI”, “AI deployment”,
+          “Python” or “sales enablement”.
         </p>
         <p>
           If no tools appear, check that the URL ends in <code>/mcp</code> and
           that your client allows remote servers. If a topic returns no matches,
-          try one phrase such as “CIO” or “cost savings”. The server only
-          searches published examples.
+          the result suggests listing every project or trying a topic such as
+          “CIO” or “cost savings”. The server only searches published examples.
         </p>
       </details>
       <section aria-labelledby="field-notes">

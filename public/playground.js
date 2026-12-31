@@ -145,7 +145,9 @@ function render(data, params) {
     for (const row of data.results)
       results.append(link(row.title, row.url), element("br"));
     if (!data.results.length)
-      results.append(element("p", "No published match."));
+      results.append(
+        element("p", data.suggestions?.hint || "No published match."),
+      );
     return;
   }
   if (data.preferredLocations)
@@ -163,14 +165,18 @@ function render(data, params) {
       ),
     );
     for (const entry of data.byTopic) {
-      results.append(element("h2", params.topics[entry.index]));
+      results.append(element("h2", entry.topic || params.topics[entry.index]));
       for (const row of entry.results) story(row);
       if (!entry.results.length)
-        results.append(element("p", "No published match."));
+        results.append(
+          element("p", entry.suggestions?.hint || "No published match."),
+        );
     }
   } else if (data.results || data.experience) {
     for (const row of data.results ?? data.experience) story(row);
     if (data.scope) results.append(element("p", data.scope));
+    if (data.suggestions?.hint)
+      results.append(element("p", data.suggestions.hint));
   } else if (data.skills) {
     for (const skill of data.skills) {
       const row = element("div");
@@ -218,7 +224,8 @@ async function discover() {
   try {
     tools = (await rpc()).data;
     select.replaceChildren();
-    for (const tool of tools) select.add(new Option(tool.name, tool.name));
+    for (const tool of tools)
+      select.add(new Option(tool.title || tool.name, tool.name));
     select.value = "search_projects";
     configure();
     await run();
