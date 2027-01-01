@@ -648,12 +648,14 @@ function build() {
     "Check which work preferences have been made public.",
     {
       publishedPreferences: cv.preferences.preferredLocations,
+      currentLocation: "Finland",
       ...cv.preferences,
       note: "Locations are in preference order. Ask Petri directly about availability and work authorization.",
       source: publicCV.url,
     },
     z.object({
       publishedPreferences: z.array(z.string()),
+      currentLocation: z.string(),
       internationalRelocation: z.boolean(),
       preferredLocations: z.array(z.string()),
       interests: z.array(z.string()),
