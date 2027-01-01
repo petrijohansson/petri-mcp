@@ -34,7 +34,7 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
       );
     assert.doesNotMatch(
       JSON.stringify(result),
-      /career-story-bank|disclosureScope|evidenceRefs|approvedOn|@outlook|Tampere|currentLocation/i,
+      /career-story-bank|disclosureScope|evidenceRefs|approvedOn|@outlook|Tampere/i,
     );
     return result.structuredContent;
   }
@@ -54,11 +54,12 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
     "Ireland",
     "United Kingdom",
   ]);
-  assert.equal(preferences.currentLocation, undefined);
+  assert.equal(preferences.currentLocation, "Finland");
   const cv = await run("get_cv");
   assert.deepEqual(await run("fetch", { id: "cv" }), cv);
   assert.match(cv.text, /github.com\/petrijohansson/);
   assert.doesNotMatch(cv.text, /Tampere/i);
+  assert.match(cv.text, /Finland · <hello@petrijohansson\.com>/);
   assert.match(cv.text, /hello@petrijohansson\.com/);
   assert.equal(
     (await client.readResource({ uri: "https://petrijohansson.com/cv.md" }))
