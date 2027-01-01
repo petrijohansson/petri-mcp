@@ -55,7 +55,33 @@ test("MCP discovery, twelve tools and evidence boundaries", async (t) => {
     "United Kingdom",
   ]);
   assert.equal(preferences.currentLocation, "Finland");
+  assert.deepEqual(preferences.primaryRoles, [
+    "AI Deployment Strategist",
+    "AI Deployment Manager",
+  ]);
+  assert.deepEqual(profile.primaryRoles, preferences.primaryRoles);
+  assert.deepEqual(profile.otherRoles, ["Forward Deployed Engineer"]);
+  assert.equal(profile.internationalRelocation, true);
+  assert.equal(profile.currentRole, "IT Lead");
   const cv = await run("get_cv");
+  for (const role of [...preferences.primaryRoles, ...profile.otherRoles])
+    assert.ok(!cv.text.includes(role), role);
+  for (const phrase of [
+    "Multi-agent orchestration",
+    "AI-assisted security testing and remediation",
+    "two custom ERP modules",
+  ])
+    assert.ok(cv.text.includes(phrase), phrase);
+  assert.ok(
+    (
+      await run("search_projects", { query: "AI Deployment Strategist" })
+    ).results.some((card) => card.id === "career-story-004"),
+  );
+  assert.ok(
+    (
+      await run("search_projects", { query: "custom ERP modules" })
+    ).results.some((card) => card.id === "erp-delivery"),
+  );
   assert.deepEqual(await run("fetch", { id: "cv" }), cv);
   assert.match(cv.text, /github.com\/petrijohansson/);
   assert.doesNotMatch(cv.text, /Tampere/i);

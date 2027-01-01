@@ -68,6 +68,7 @@ const skills = [
       "business process automation",
       "cross-functional AI deployment",
       "applied AI",
+      "AI deployment strategist",
       "AI deployment manager",
       "deploying AI agents",
       "AI agent development",
@@ -82,6 +83,11 @@ const skills = [
     id: "career-story-004",
   },
   {
+    label: "Custom ERP modules",
+    terms: ["ERP development", "custom ERP modules", "ERP modules"],
+    id: "erp-delivery",
+  },
+  {
     label: "Rapid iteration",
     terms: [
       "same-day feedback",
@@ -90,6 +96,7 @@ const skills = [
       "rapid prototyping",
       "workflow discovery",
       "six improvements",
+      "forward deployed engineer",
       "forward deployed engineering",
       "FDE",
     ],
@@ -577,6 +584,10 @@ function build() {
       currentRole: "IT Lead",
       employer: "Tamturbo",
       focus: "AI deployment, agent development, training and adoption",
+      primaryRoles: cv.preferences.primaryRoles,
+      otherRoles: cv.preferences.otherRoles,
+      currentLocation: "Finland",
+      internationalRelocation: cv.preferences.internationalRelocation,
       background:
         "IT Lead at Tamturbo. Previously a Microsoft Technical Specialist. Hands-on IT leadership at an international industrial company.",
       github: "https://github.com/petrijohansson",
@@ -589,6 +600,10 @@ function build() {
       currentRole: z.string(),
       employer: z.string(),
       focus: z.string(),
+      primaryRoles: z.array(z.string()),
+      otherRoles: z.array(z.string()),
+      currentLocation: z.string(),
+      internationalRelocation: z.boolean(),
       background: z.string(),
       github: z.string(),
       cv: z.string(),
@@ -609,7 +624,7 @@ function build() {
   simple(
     "get_skills",
     "Skills and evidence",
-    "Skills linked to published examples. No proficiency scores. Follow a skill ID with get_case_study.",
+    "Skills linked to published examples. Use get_cv for additional skills, including multi-agent orchestration and AI-assisted security testing and remediation. No proficiency scores. Follow a skill ID with get_case_study.",
     {
       skills: skills.map(({ label, id }) => ({
         label,
@@ -650,7 +665,7 @@ function build() {
       publishedPreferences: cv.preferences.preferredLocations,
       currentLocation: "Finland",
       ...cv.preferences,
-      note: "Locations are in preference order. Ask Petri directly about availability and work authorization.",
+      note: "AI Deployment Strategist and AI Deployment Manager are equal priorities. Also interested in Forward Deployed Engineer roles. Locations are in preference order. Ask Petri directly about availability and work authorization.",
       source: publicCV.url,
     },
     z.object({
@@ -659,6 +674,8 @@ function build() {
       internationalRelocation: z.boolean(),
       preferredLocations: z.array(z.string()),
       interests: z.array(z.string()),
+      otherRoles: z.array(z.string()),
+      primaryRoles: z.array(z.string()),
       workplaceTypes: z.array(z.string()),
       note: z.string(),
       source: z.string(),
