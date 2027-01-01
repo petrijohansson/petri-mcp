@@ -10,17 +10,19 @@
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261225.1",
     "@modelcontextprotocol/client": "2.6.0",
+    "esbuild": "0.28.2",
+    "posthog-js": "1.467.18",
     "prettier": "3.9.8",
     "typescript": "6.0.3",
     "wrangler": "4.177.0",
     "yaml": "2.9.0"
   },
   "scripts": {
-    "dev": "wrangler dev --local",
+    "dev": "node scripts/build-analytics.mjs && wrangler dev --local",
     "refresh": "node scripts/refresh.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "tsc && npm test && wrangler deploy --dry-run",
-    "deploy": "npm run check && wrangler deploy",
+    "check": "node scripts/build-analytics.mjs && tsc && npm test && wrangler deploy --dry-run",
+    "deploy": "node scripts/build-analytics.mjs --production && npm run check && wrangler deploy",
     "smoke": "node scripts/smoke.mjs"
   },
   "overrides": {

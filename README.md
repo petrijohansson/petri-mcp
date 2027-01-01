@@ -20,6 +20,20 @@ Six case studies come from the published Work pages, in website order. Four addi
 
 Search matches curated topic aliases and keywords in each published title, summary and story. Queries are case-insensitive. Broad terms such as AI expand to the related case studies. The project entry uses curated aliases and public fields, and leaves the anecdote about unsuccessful searches out of keyword matching. Each role topic returns source candidates with the original topic echoed back. A match does not establish a qualification. An empty result means no match here and includes suggested topics. The Microsoft story covers a technical decision, not a deployment. The financial value cited in that story applies to the wider portfolio. Work preferences include relocation destinations in preference order. The public CV and work preferences list Finland as the country and omit the city. No private career records, model calls, database, submitted text logging or job description storage are required.
 
+## Guide analytics
+
+Only the production /docs page sends a cookieless PostHog EU page view.
+Filter by $host = mcp.petrijohansson.com and $pathname = /docs.
+No raw referrer, query, fragment, MCP input, click or session recording is sent.
+The guide's CSP allows EU ingestion, with scripts still restricted to self.
+Other pages keep the original policy.
+
+Set PUBLIC_POSTHOG_PROJECT_TOKEN to the portfolio's public phc_ project
+token in the production build environment before merging. Never use a personal
+API key. npm run deploy fails before publishing if the token is missing.
+Local checks work without it. The generated browser bundle is ignored by Git.
+Use npm run deploy to build the bundle before publishing.
+
 ## Deployment
 
 The production configuration targets the independent Worker `petri-mcp` and only the custom domain `mcp.petrijohansson.com`. It disables workers.dev, preview URLs and Worker observability. No API keys or application secrets are required at runtime. The npm package is private to prevent accidental registry publication.

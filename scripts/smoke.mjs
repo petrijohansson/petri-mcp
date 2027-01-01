@@ -32,6 +32,15 @@ for (const path of ["/docs", "/playground", "/status", "/changelog"]) {
   );
   const html = await r.text();
   assert.match(html, /Petri Johansson/);
+  const csp = r.headers.get("content-security-policy") || "";
+  assert.equal(html.includes('src="/docs-analytics.js"'), path === "/docs");
+  assert.equal(csp.includes("https://eu.i.posthog.com"), path === "/docs");
+  if (path === "/docs") {
+    assert.equal(csp.split("connect-src").length, 2);
+    const bundle = await get("/docs-analytics.js");
+    assert.equal(bundle.status, 200);
+    assert.match(bundle.headers.get("content-type") || "", /javascript/);
+  }
   if (path === "/docs") {
     assert.doesNotMatch(r.headers.get("x-robots-tag") || "", /noindex/i);
     assert(
